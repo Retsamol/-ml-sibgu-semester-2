@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как передать модель тому, кто будет ей пользоваться?</title>
+<style>:root{color-scheme:light;--ink:#142e3c;--mute:#47616c;--teal:#006866;--paper:#fcfbf6;--line:#b8c9c7;--wash:#e6f0ec;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(19px,1.72vw,34px)/1.32 "Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=text],textarea{border:1px solid var(--line);border-radius:.38em;background:#fff;padding:.4em .73em;max-width:100%}
+textarea{resize:vertical;min-width:0}
+button,select{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#e1efea}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b74f14;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:650}
+button.primary:hover:not(:disabled){background:#004b4b}
+.toolbar,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:.57em 3.4vw;font-size:clamp(15px,1.28vw,23px);font-weight:550}
+.toolbar{justify-content:flex-end;border-bottom:1px solid var(--line)}
+.tools,.actions,.pager{display:flex;align-items:center;gap:.5em}.tools button{background:transparent;border-color:transparent}.tools button:hover{border-color:var(--line)}
+footer{background:#f0f4ef;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:1}
+#counter{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+#stage{width:100%;max-width:1850px;margin:auto;outline:none;align-self:center;padding:clamp(15px,2.2vh,34px) 5.4vw}
+#stage article{max-width:100%}
+h1,h2,h3,p,pre,figure{margin:0}h1{font-size:clamp(32px,3.35vw,65px);line-height:1.08;letter-spacing:-.035em;margin:.20em 0 .48em;font-weight:680;text-wrap:balance}
+h2{font-size:1.45em;line-height:1.15;letter-spacing:-.02em}
+.evidence{font-size:1.08em;display:grid;gap:.5em}
+.evidence p,.question,.answer{max-width:62em;text-wrap:pretty;overflow-wrap:anywhere}
+.evidence p:only-child{font-size:1.28em;max-width:44em}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;font-size:.97em;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #bed0cc;padding:.30em .66em;vertical-align:middle}
+th{font-weight:650;background:#dcebe5;color:#183d40}
+tbody tr:nth-child(even){background:#f0f4ef}
+pre{background:#e9efec;color:#153d46;border-left:.18em solid #17827b;padding:.54em .82em;font:clamp(19px,1.65vw,32px)/1.34 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.prompt{margin-top:clamp(14px,2.7vh,34px);padding:.48em 0 .1em .78em;border-left:.20em solid #c26c32;color:#303e44}
+.question{font-size:1.06em;font-weight:600}
+pre code{font:inherit}
+figure{width:100%;text-align:center}figure img{display:block;max-height:40vh;max-width:100%;width:auto;height:auto;object-fit:contain;margin:auto}
+figure figcaption{color:var(--mute);font-size:.75em;margin-top:.12em}
+.visual-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:1em}.visual-pair figure{grid-column:2;grid-row:1}
+.visual-pair figure img{max-height:29vh}
+dialog{border:1px solid #8fa5a0;border-radius:.7em;color:var(--ink);background:var(--paper);padding:0;width:min(94vw,1560px);max-width:97vw;max-height:94vh;overflow:auto;box-shadow:0 15px 65px #0a252c38}
+dialog::backdrop{background:#122e3ad1}
+.modal-head{position:sticky;top:0;z-index:2;background:var(--paper);padding:.58em 1.05em;display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.27em}.modal-head button{font-size:.82em;white-space:nowrap}
+#panel-body{padding:.8em 1.15em 1em}
+.answer{font-size:1.27em;margin-top:.9em;color:#005957}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;margin:0;padding:0;list-style:none}
+.toc button{text-align:left;width:100%;height:100%;display:flex;align-items:baseline;gap:.6em;font-size:.86em}
+.toc .num{color:var(--teal);font-weight:bold;min-width:1.35em}.toc button[aria-current=true]{border-color:var(--teal);background:var(--wash)}
+.toc-foot{font-size:.76em;margin:.9em 0 0;color:var(--mute)}a{color:var(--teal)}
+.notes-text{max-width:78ch;margin:auto;font-size:.95em}.notes-text p,.notes-text h3,.notes-text pre,.notes-text table{margin:.65em 0}.notes-text h3{font-size:1.05em;color:var(--teal)}.notes-text pre{font-size:.92em}
+.notes-text img{display:block;max-width:100%;height:auto;margin:auto}
+.notes-time,.toc-time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.81em}
+.toc-time{margin-left:auto;white-space:nowrap}
+.notes-text .notes-time{margin:0 0 .65em}
+.copy-code{font-size:.77em}
+#activity-open,#work-open{justify-self:start;margin-top:.17em;font-size:.82em}
+.activity-bars{display:grid;gap:.45em;margin:.55em 0}
+.activity-bars div{display:grid;grid-template-columns:8.7em minmax(3em,19em) minmax(3em,auto);align-items:center;gap:.5em}
+.activity-bars meter{width:100%;height:1.15em;accent-color:var(--teal)}
+.activity-grids{display:flex;flex-wrap:wrap;justify-content:center;gap:.65em 1.4em}
+.activity-grid{width:auto}
+.activity-grid figcaption{font-size:.82em;margin-bottom:.3em}
+.activity-grid>div{display:grid;grid-template-columns:repeat(3,1.55em);gap:.12em}
+.activity-grid span{background:#e5eee9;padding:.16em .08em;font-variant-numeric:tabular-nums}
+.pixel-grid span{background:#283e4a;color:#fff}
+.pixel-grid .lit{background:#fff8db;color:#172f3d;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:560px){.activity-bars div{grid-template-columns:minmax(5em,8em) minmax(2.5em,1fr) auto}}
+
+
+
+.experiment-question{font-size:1.1em;font-weight:650;color:#0b5053}.experiment-conditions,.experiment-note{color:var(--mute)}
+.experiment-conditions{margin:.38em 0;font-size:.9em}
+.experiment-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65em;margin:.65em 0;padding:.58em .7em;background:var(--wash);border-radius:.35em;font-size:.91em}
+.experiment-controls label{display:flex;gap:.42em;align-items:center;flex-wrap:wrap;font-weight:600}.experiment-controls input{width:13em}
+.experiment-result{font-size:.96em}.experiment-result p{margin:.37em 0}.experiment-result strong{color:#005c59}
+.experiment-result table{width:100%}.experiment-result th,.experiment-result td{padding:.25em .52em}
+.augmentation .experiment-controls{justify-content:center;margin:.35em 0 .55em}
+.augmentation img{max-height:23vh;image-rendering:pixelated}
+@media(max-height:780px) and (min-width:900px){#stage{padding-top:.65em;padding-bottom:.65em}h1{margin-bottom:.38em}.prompt{margin-top:.68em}.toolbar,footer{padding-top:.42em;padding-bottom:.42em}}
+@media(max-width:850px){body{font-size:18px}.toolbar,footer{padding:.48em 3vw;flex-wrap:wrap}.tools{gap:.12em}.tools button{padding:.3em}#stage{padding:1em 4vw}.toc{grid-template-columns:1fr}h1{font-size:32px}.visual-pair{display:flex;flex-direction:column}.visual-pair figure{order:1}.modal-head{gap:.4em}#panel-body{padding:.75em}th,td{padding:.32em .4em}.experiment-controls{gap:.4em}.experiment-controls label{gap:.25em}}
+@media(max-width:560px){.toolbar{gap:.25em}.tools{flex-wrap:wrap}footer{position:static}.pager,.actions{gap:.25em}.experiment-result table{font-size:.86em;overflow-wrap:anywhere}.experiment-result th,.experiment-result td{padding:.23em}.experiment-controls label{display:block}}
+
+.step-cards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.45em}
+.step-card{grid-row:1;align-content:center;padding:.5em .68em;background:var(--wash);border-left:3px solid #17827b}
+.step-cards:not(.office-steps) .step-card{grid-column:1;min-height:4.7em}
+.step-cards:not(.office-steps) .step-card[hidden]{display:block;visibility:hidden}
+.step-card .step-title{color:#005957;font-weight:700;margin-bottom:.12em}
+.step-card p:only-child{font-size:inherit}
+.evidence :not(pre) > code{font:inherit}
+.step-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5em;margin-top:.35em;font-size:.73em}
+.step-number{min-width:6.2em;text-align:center;color:var(--mute)}
+.notes-text blockquote{margin:.8em 0;padding:.1em .66em;border-left:4px solid #14786e;background:#e6f0ec}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="tools">
+    <button id="contents" aria-haspopup="dialog">Содержание</button>
+    <button id="notes" aria-haspopup="dialog">Пояснения</button>
+    <button id="fullscreen">Во весь экран</button>
+  </div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<footer>
+  <div class="pager"><button id="prev" aria-label="Предыдущий слайд">← Назад</button>
+    <span id="counter" aria-live="polite"></span><button id="next" aria-label="Следующий слайд">Далее →</button></div>
+  <div class="actions"><button id="reveal" aria-haspopup="dialog">Сверить ответ</button>
+  <button id="lab-open" class="primary" aria-haspopup="dialog">К опыту</button></div>
+</footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="modal-head"><h2 id="panel-title"></h2>
+  <button id="close" autofocus>К слайду <span aria-hidden="true">×</span></button></div>
+  <div id="panel-body"></div></dialog>
+<script id="lecture-data" type="application/json">{"module":8,"title":"Как передать модель тому, кто будет ей пользоваться?","catalog":"../../index.html","experiment":{"slide":4,"title":"Как проверить ответ по ключу заказа?","notes":"Перед нами обычный заказ u на 3 км и срочный v на 5 км. Запишите по ключам ожидаемые 11 и 13 минут. Переставим строки. Прежде чем раскрыть ответ, скажите, как должна выглядеть первая пара в выходном файле.\n\nТеперь уберите столбец расстояния. Пакет будет отклонён с сообщением о схеме. Наконец, возьмите обычный заказ на 30 км в новом городе. Здесь прогноз составит 65 минут. Сформулируйте отдельно свидетельство каждого запуска и назовите, какая запись после доставки позволит измерить ошибку последнего прогноза."},"slides":[{"title":"Прогноз для новой службы доставки","screen":"\u003carticle aria-label=\"Слайд 1\">\u003ch1>Прогноз для новой службы доставки\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Утром: ключ, входные признаки и прогноз. После доставки: фактическая длительность по тому же ключу.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что сможет проверить получатель утром, пока ни один заказ ещё не доставлен?\u003c/p>\u003c/div>\u003c/article>","question":"Что сможет проверить получатель утром, пока ни один заказ ещё не доставлен?","answer":"Формат входа, соответствие заказов и прогнозов и воспроизводимость результата. Для оценки ошибки понадобится реальное время доставки в новом городе.","notes":"\u003cp class=\"slide-reference\">Слайд 1 из 17\u003c/p>\u003cp>Представьте разговор по телефону. Коллега говорит, что файл открылся и у каждого заказа есть число. Что вы ответите, если он сразу спросит, насколько хорошо вы предсказываете время в его городе? Попробуйте отделить то, что уже можно подтвердить утром, от того, для чего придётся ждать доставок.\u003c/p>\n\u003cp>При передаче модели получатель проверяет три разных свойства. Работоспособность показывает, что команда читает вход и возвращает результат. Воспроизводимость означает, что по тому же входу и сохранённому состоянию в согласованной среде снова получается тот же ответ с заданным допуском. Качество описывает, насколько прогнозы близки к фактам для выбранного потока заказов. Первые две проверки можно пройти утром по файлам. Для третьей каждому прогнозу после доставки понадобится фактическая длительность по тому же ключу.\u003c/p>\n\u003cp>Утром: ключ, входные признаки и прогноз. После доставки: фактическая длительность по тому же ключу.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что сможет проверить получатель утром, пока ни один заказ ещё не доставлен?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Формат входа, соответствие заказов и прогнозов и воспроизводимость результата. Для оценки ошибки понадобится реальное время доставки в новом городе.\u003c/p>\n\u003cp>Чтобы коллега мог начать сегодня, ему нужна команда применения без обучения на своих заказах. Проследим, где в двух командах появляются правильные ответы и зачем одной из них нужен сохранённый результат работы другой.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":0,"end":7},{"title":"Одно обучение и два независимых запуска","screen":"\u003carticle aria-label=\"Слайд 2\">\u003ch1>Одно обучение и два независимых запуска\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Процесс\u003c/th>\u003cth scope=\"col\">Что читает\u003c/th>\u003cth scope=\"col\">Что записывает\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Обучение у автора\u003c/td>\u003ctd>history.csv с длительностями\u003c/td>\u003ctd>pipeline.joblib\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Применение у получателя\u003c/td>\u003ctd>pipeline.joblib и orders.csv\u003c/td>\u003ctd>predictions.csv с ключами и прогнозами\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cpre>\u003ccode>python train.py --data history.csv --model pipeline.joblib\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую команду должен суметь выполнить коллега, у которого нет обучающего журнала?\u003c/p>\u003c/div>\u003c/article>","question":"Какую команду должен суметь выполнить коллега, у которого нет обучающего журнала?","answer":"Команду применения. Она читает переданный файл модели и новые заказы и записывает ответ по каждому ключу. Обучение выполняется отдельным запуском.","notes":"\u003cp class=\"slide-reference\">Слайд 2 из 17\u003c/p>\u003cp>У автора есть история: признаки заказа и известная длительность. На выходе обучения получается один файл модели. Получатель берёт этот файл, открывает свежие заказы и получает прогноз по каждому ключу. Тот же процесс можно повторить с другим подходящим пакетом.\u003c/p>\n\u003cp>Сериализация (запись состояния программы в файл) позволяет восстановить модель в отдельном процессе. Здесь при обучении из \u003ccode>history.csv\u003c/code> мы получаем \u003ccode>pipeline.joblib\u003c/code>. Затем применение читает \u003ccode>pipeline.joblib\u003c/code> и \u003ccode>orders.csv\u003c/code>, а результат сохраняет в \u003ccode>predictions.csv\u003c/code>. Применение уже обученной модели называют также инференсом. Для временного ряда вход при применении может включать окно наблюдений, доступное к выпуску.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Процесс\u003c/th>\n  \u003cth>Что читает\u003c/th>\n  \u003cth>Что записывает\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Обучение у автора\u003c/td>\n  \u003ctd>history.csv с длительностями\u003c/td>\n  \u003ctd>pipeline.joblib\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Применение у получателя\u003c/td>\n  \u003ctd>pipeline.joblib и orders.csv\u003c/td>\n  \u003ctd>predictions.csv с ключами и прогнозами\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cpre>\u003ccode>python train.py --data history.csv --model pipeline.joblib\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую команду должен суметь выполнить коллега, у которого нет обучающего журнала?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Команду применения. Она читает переданный файл модели и новые заказы и записывает ответ по каждому ключу. Обучение выполняется отдельным запуском.\u003c/p>\n\u003cp>Сохранённый файл выступает связью между запуском у автора и запуском у получателя. Нужно понять, достаточно ли передать только коэффициенты или прогноз зависел ещё от каких-то уже выученных правил.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":7,"end":14},{"title":"Что должно попасть в файл модели?","screen":"\u003carticle aria-label=\"Слайд 3\">\u003ch1>Что должно попасть в файл модели?\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Конвейер: расстояние в км и название услуги → расстояние и два индикатора → регрессия → минуты.\u003c/p>\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Подготовка признаков\u003c/th>\u003cth scope=\"col\">Что хранит модель\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Числовое расстояние\u003c/td>\u003ctd>Правило передачи в регрессию\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Название услуги\u003c/td>\u003ctd>Справочник категорий и порядок индикаторов\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему файл с одними коэффициентами не восстановит обработку названия услуги?\u003c/p>\u003c/div>\u003c/article>","question":"Почему файл с одними коэффициентами не восстановит обработку названия услуги?","answer":"Нужны обученные преобразования, словарь категорий и порядок столбцов. Полный конвейер сохраняют вместе и загружают из доверенного источника.","notes":"\u003cp class=\"slide-reference\">Слайд 3 из 17\u003c/p>\u003cp>Вспомните сообщение из лекции о спаме. Коэффициент должен всегда относиться к тому же слову. Здесь похожее условие у названий услуг. Коэффициент срочного тарифа имеет смысл лишь тогда, когда это название по-прежнему включает тот же индикатор.\u003c/p>\n\u003cp>Конвейер объединяет шаги в том порядке, в котором проходит одна строка. В примере расстояние проходит числовую ветвь без изменений. Кодировщик услуги на обучении находит две категории и выделяет каждой свой индикатор (число 1 при наличии категории и 0 в остальных случаях). При дальнейшем применении конвейер заполняет эти же позиции и передаёт их линейной регрессии. Если составить словарь заново по пакету только из срочных заказов, исчезнет одна из выученных позиций. Поэтому сохраняем весь конвейер и записываем версии среды. \u003ccode>joblib\u003c/code> восстанавливает объекты Python способом, который может выполнять код при загрузке. Берём файл из подтверждённого источника.\u003c/p>\n\u003cp>Конвейер: расстояние в км и название услуги → расстояние и два индикатора → регрессия → минуты.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Подготовка признаков\u003c/th>\n  \u003cth>Что хранит модель\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Числовое расстояние\u003c/td>\n  \u003ctd>Правило передачи в регрессию\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Название услуги\u003c/td>\n  \u003ctd>Справочник категорий и порядок индикаторов\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему файл с одними коэффициентами не восстановит обработку названия услуги?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нужны обученные преобразования, словарь категорий и порядок столбцов. Полный конвейер сохраняют вместе и загружают из доверенного источника.\u003c/p>\n\u003cp>Получатель может теперь уверенно разобрать одну подготовленную строку. Но в пакете их несколько. Проверим, как ответ остаётся закреплён за заказом, когда файл сортируют в другом порядке.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":14,"end":21},{"title":"Строка должна сохранить свой ключ","screen":"\u003carticle aria-label=\"Слайд 4\">\u003ch1>Строка должна сохранить свой ключ\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Заказ\u003c/th>\u003cth scope=\"col\">Расстояние\u003c/th>\u003cth scope=\"col\">Услуга\u003c/th>\u003cth scope=\"col\">Правило, минут\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>u\u003c/td>\u003ctd>3 км\u003c/td>\u003ctd>Обычная\u003c/td>\u003ctd>5 + 2 × км\u003c/td>\u003c/tr>\u003ctr>\u003ctd>v\u003c/td>\u003ctd>5 км\u003c/td>\u003ctd>Срочная\u003c/td>\u003ctd>3 + 2 × км\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если прочитать v первым, какой прогноз должен остаться у заказа u?\u003c/p>\u003c/div>\u003c/article>","question":"Если прочитать v первым, какой прогноз должен остаться у заказа u?","answer":"У заказа u останется 11 минут, у v останется 13. Сверяйте ответы по ключам. При отсутствующем расстоянии этот же опыт проверит уже обработку неверного входа.","notes":"\u003cp class=\"slide-reference\">Слайд 4 из 17\u003c/p>\u003cp>Сначала посчитаем сроки для двух заказов и рядом запишем ключи. Когда первым становится срочный заказ, меняется порядок двух строк. Прогноз должен остаться при своём ключе. Иначе при перестановке один человек получит срок другого.\u003c/p>\n\u003cp>Ключ заказа сохраняет связь строки с тем же заказом при перестановке и при последующем добавлении факта. Здесь u обозначает обычную доставку на 3 км, поэтому расчёт даёт 5 + 2 · 3 = 11 минут. Для срочной доставки v на 5 км получается 3 + 2 · 5 = 13 минут. В ошибочном файле могли сохраниться числа 11 и 13, но поменяться их получатели. Сравнение по ключу обнаружит это сразу, а сортировка двух списков прогнозов пропустит подмену.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Заказ\u003c/th>\n  \u003cth>Расстояние\u003c/th>\n  \u003cth>Услуга\u003c/th>\n  \u003cth>Правило, минут\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>u\u003c/td>\n  \u003ctd>3 км\u003c/td>\n  \u003ctd>Обычная\u003c/td>\n  \u003ctd>5 + 2 × км\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>v\u003c/td>\n  \u003ctd>5 км\u003c/td>\n  \u003ctd>Срочная\u003c/td>\n  \u003ctd>3 + 2 × км\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если прочитать v первым, какой прогноз должен остаться у заказа u?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> У заказа u останется 11 минут, у v останется 13. Сверяйте ответы по ключам. При отсутствующем расстоянии этот же опыт проверит уже обработку неверного входа.\u003c/p>\n\u003ch3>Как проверить ответ по ключу заказа?\u003c/h3>\n\u003cp>Перед нами обычный заказ u на 3 км и срочный v на 5 км. Запишите по ключам ожидаемые 11 и 13 минут. Переставим строки. Прежде чем раскрыть ответ, скажите, как должна выглядеть первая пара в выходном файле.\u003c/p>\n\u003cp>Теперь уберите столбец расстояния. Пакет будет отклонён с сообщением о схеме. Наконец, возьмите обычный заказ на 30 км в новом городе. Здесь прогноз составит 65 минут. Сформулируйте отдельно свидетельство каждого запуска и назовите, какая запись после доставки позволит измерить ошибку последнего прогноза.\u003c/p>\n\u003cp>Посмотрим подробнее на запуск без расстояния. Программа остановилась сразу. Какая ещё ошибка в файле должна вызвать такую же остановку? Какие нарушения могут пройти простую проверку столбцов?\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":21,"end":29},{"title":"Что проверяем у входа до прогноза?","screen":"\u003carticle aria-label=\"Слайд 5\">\u003ch1>Что проверяем у входа до прогноза?\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>required = {&quot;id&quot;, &quot;km&quot;, &quot;service&quot;}\nif set(frame) != required:\n    raise ValueError(&quot;Ожидаются столбцы id, km, service&quot;)\nif frame.empty or frame[&quot;id&quot;].isna().any() or frame[&quot;id&quot;].duplicated().any():\n    raise ValueError(&quot;Нужен непустой пакет с уникальными ключами&quot;)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какая ошибка обнаружится до вычисления прогноза?\u003c/p>\u003c/div>\u003c/article>","question":"Какая ошибка обнаружится до вычисления прогноза?","answer":"Отсутствие столбца расстояния вызовет сообщение о схеме. Пустой пакет, пропущенный ключ или повтор ключа вызовут отдельное сообщение.","notes":"\u003cp class=\"slide-reference\">Слайд 5 из 17\u003c/p>\u003cp>Получатель впервые запускает программу. Сообщение должно подсказать ему, что исправить. В первой проверке программа ищет обязательные столбцы. Во второй проверяет, есть ли заказы и можно ли однозначно различить их по ключу.\u003c/p>\n\u003cp>Схема описывает имена и допустимое устройство полей. В контракте входа указывают также единицы и смысл. У заказа ключ должен встречаться один раз, расстояние измеряется в километрах и должно быть конечным неотрицательным числом, название услуги должно присутствовать. Код различает отсутствующий столбец \u003ccode>km\u003c/code> и пустую ячейку внутри существующего столбца.\u003c/p>\n\u003cp>Как строка со значением 3000 в поле \u003ccode>km\u003c/code> могла пройти эти проверки? По таблице видно число допустимого типа. Если поставщик имел в виду метры, ошибка относится к единицам и выявляется по договорённости с источником. Есть и другое объяснение: действительно длинная поездка. Для этих случаев потребуется разная проверка.\u003c/p>\n\u003cpre>\u003ccode>required = {&quot;id&quot;, &quot;km&quot;, &quot;service&quot;}\nif set(frame) != required:\n    raise ValueError(&quot;Ожидаются столбцы id, km, service&quot;)\nif frame.empty or frame[&quot;id&quot;].isna().any() or frame[&quot;id&quot;].duplicated().any():\n    raise ValueError(&quot;Нужен непустой пакет с уникальными ключами&quot;)\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какая ошибка обнаружится до вычисления прогноза?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Отсутствие столбца расстояния вызовет сообщение о схеме. Пустой пакет, пропущенный ключ или повтор ключа вызовут отдельное сообщение.\u003c/p>\n\u003cp>Так мы пришли к различию между схемой и областью применения. Большое расстояние может пройти синтаксическую проверку. Посмотрим, какой ответ получится на такой поездке и что из него вправе обещать коллега.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":29,"end":36},{"title":"Допустимый вход тоже способен испортить качество","screen":"\u003carticle aria-label=\"Слайд 6\">\u003ch1>Допустимый вход тоже способен испортить качество\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Условные заказы\u003c/th>\u003cth scope=\"col\">Расстояние\u003c/th>\u003cth scope=\"col\">Прогноз для обычной услуги\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Границы обучающей истории\u003c/td>\u003ctd>1 и 6 км\u003c/td>\u003ctd>7 и 17 мин\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Новый длинный заказ\u003c/td>\u003ctd>30 км\u003c/td>\u003ctd>5 + 2 × 30\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что можно вычислить сейчас и чего нужно дождаться для проверки?\u003c/p>\u003c/div>\u003c/article>","question":"Что можно вычислить сейчас и чего нужно дождаться для проверки?","answer":"По условной модели 5 + 2 × 30 = 65 минут. Проверить ошибку можно после доставки. Для оценки по новому городу нужен ряд заказов с известной длительностью.","notes":"\u003cp class=\"slide-reference\">Слайд 6 из 17\u003c/p>\u003cp>Модель выучила прямую по заказам от 1 до 6 км. Она даёт число и для расстояния 30 км. Пока мы знаем лишь ответ формулы. Фактический срок новой доставки появится позже.\u003c/p>\n\u003cp>Экстраполяция продолжает найденную закономерность за область, где наблюдались данные. В учебной истории расстояния лежат между 1 и 6 км, а значение 30 км допустимо по формату. Регрессия продолжает прежнюю прямую и даёт 65 минут. В новом городе цены ошибок и состав заказов могут отличаться. Соберите фактические длительности в интересующем периоде, соедините их с выданными прогнозами по ключам и сравните выбранную метрику с простым ориентиром на тех же заказах.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Условные заказы\u003c/th>\n  \u003cth>Расстояние\u003c/th>\n  \u003cth>Прогноз для обычной услуги\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Границы обучающей истории\u003c/td>\n  \u003ctd>1 и 6 км\u003c/td>\n  \u003ctd>7 и 17 мин\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Новый длинный заказ\u003c/td>\n  \u003ctd>30 км\u003c/td>\n  \u003ctd>5 + 2 × 30\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что можно вычислить сейчас и чего нужно дождаться для проверки?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> По условной модели 5 + 2 × 30 = 65 минут. Проверить ошибку можно после доставки. Для оценки по новому городу нужен ряд заказов с известной длительностью.\u003c/p>\n\u003cp>С расстоянием мы видели новое числовое значение. Есть похожая ситуация с названием услуги, которого модель никогда не встречала. Узнаем, как конвейер его кодирует и почему с этим ответом тоже важно быть аккуратным.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":36,"end":43},{"title":"Что делать с незнакомой услугой?","screen":"\u003carticle aria-label=\"Слайд 7\">\u003ch1>Что делать с незнакомой услугой?\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>OneHotEncoder(handle_unknown=&quot;ignore&quot;)\u003c/code>\u003c/pre>\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Услуга на входе\u003c/th>\u003cth scope=\"col\">Индикатор срочной (express)\u003c/th>\u003cth scope=\"col\">Индикатор обычной (regular)\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Срочная\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Обычная\u003c/td>\u003ctd>0\u003c/td>\u003ctd>1\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Неизвестная\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как убедиться, что незнакомая услуга проходит через преобразователь, и как проверить качество такого прогноза?\u003c/p>\u003c/div>\u003c/article>","question":"Как убедиться, что незнакомая услуга проходит через преобразователь, и как проверить качество такого прогноза?","answer":"Сначала проверьте нули в блоке индикаторов и форму входа регрессии. Затем по реальным заказам с этой услугой сравните прогнозы с длительностью.","notes":"\u003cp class=\"slide-reference\">Слайд 7 из 17\u003c/p>\u003cp>Коллега говорит, что название в файле есть, а в справочнике его нет. Может быть, это известный тариф с ошибкой ввода. Может быть, запустили новую услугу. После обработки получится одна и та же нулевая пара, а рабочее решение будет зависеть от источника названия.\u003c/p>\n\u003cp>В учебном конвейере две известные категории занимают два индикаторных столбца. Для неизвестной услуги \u003ccode>handle_unknown=&quot;ignore&quot;\u003c/code> возвращает нули в обоих, сохраняя число столбцов. Расстояние по-прежнему участвует в вычислении. Отдельный признак неизвестной услуги программа автоматически не добавляет. Это техническое поведение удобно показать на одной строке, а для оценки качества нужны сроки поездок именно этой услуги. Опечатку и настоящий новый тариф различают по справочнику поставщика.\u003c/p>\n\u003cp>Выберите действие для двух звонков от получателя. В первом служба подтверждает опечатку в известном тарифе, во втором показывает приказ о новом тарифе. В первом случае исправление по справочнику возвращает прежний смысл входа. Во втором нужно решить, принимать ли прогноз с неизвестной категорией, и собрать факты по новому тарифу. Один и тот же нулевой блок может возникнуть в обеих ситуациях.\u003c/p>\n\u003cpre>\u003ccode>OneHotEncoder(handle_unknown=&quot;ignore&quot;)\n\u003c/code>\u003c/pre>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Услуга на входе\u003c/th>\n  \u003cth>Индикатор срочной (express)\u003c/th>\n  \u003cth>Индикатор обычной (regular)\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Срочная\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Обычная\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>1\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Неизвестная\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как убедиться, что незнакомая услуга проходит через преобразователь, и как проверить качество такого прогноза?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Сначала проверьте нули в блоке индикаторов и форму входа регрессии. Затем по реальным заказам с этой услугой сравните прогнозы с длительностью.\u003c/p>\n\u003cp>Результат преобразования мы уже проверили. Проверка качества потребует отобрать нужные заказы, сохранить прежние настройки и сравнить прогнозы с известными длительностями. Перед открытием фактов стоит зафиксировать, с чем будем сравнивать.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":43,"end":49},{"title":"Как узнать ошибку, если факты приходят частями?","screen":"\u003carticle aria-label=\"Слайд 8\">\u003ch1>Как узнать ошибку, если факты приходят частями?\u003c/h1>\u003cdiv class=\"evidence\">\u003cbutton id=\"activity-open\" class=\"primary\" aria-haspopup=\"dialog\">Открыть опыт на этом слайде\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">До прихода третьего факта средний промах был 2 минуты. Какие два числа изменятся при появлении факта по заказу w?\u003c/p>\u003c/div>\u003c/article>","question":"До прихода третьего факта средний промах был 2 минуты. Какие два числа изменятся при появлении факта по заказу w?","answer":"Охват вырастет с 2/3 до 3/3. Средний абсолютный промах станет (1 + 3 + 25)/3 ≈ 9,67 минуты. Пока фактов нет совсем, охват 0/3 и MAE ещё отсутствует.","notes":"\u003cp class=\"slide-reference\">Слайд 8 из 17\u003c/p>\u003cp>У нас три прогноза: u на 11 минут, v на 13 минут, w на 65 минут. Факты поступают отдельно. Сопоставляем их по ключам. Когда появился только факт u = 12 минут, можем вычислить один промах, равный одной минуте. Сообщите одновременно долю известных фактов, чтобы получатель правильно прочитал вывод по одному заказу.\u003c/p>\n\u003cp>Факт v = 10 добавляет три минуты ошибки. Факт w = 40 добавляет ещё 25. График ошибки во времени может подняться из-за поступления новых наблюдений. Ни файл модели, ни прогнозы при этом не менялись. Если длинные поездки закрывают позже коротких, утренняя оценка может преимущественно отражать короткие.\u003c/p>\n\u003cp>В исходном состоянии у нас ноль совпавших по ключу фактов из трёх ожидаемых. Среднее пустого списка не определено. Как только появляются факты, сравнивать два прогноза можно на одинаковом наборе закрытых заказов.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> До прихода третьего факта средний промах был 2 минуты. Какие два числа изменятся при появлении факта по заказу w?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Охват вырастет с 2/3 до 3/3. Средний абсолютный промах станет (1 + 3 + 25)/3 ≈ 9,67 минуты. Пока фактов нет совсем, охват 0/3 и MAE ещё отсутствует.\u003c/p>\n\u003cp>После перерыва посмотрим, какие результаты переносить в итоговый отчёт и как отразить изменение условий.\u003c/p>\n","kind":"practice","activity":true,"work":"","start":49,"end":58},{"title":"Перерыв","screen":"\u003carticle aria-label=\"Слайд 9\">\u003ch1>Перерыв\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Десять минут.\u003c/p>\u003c/div>\u003c/article>","question":"Какую запись потребуется дождаться для проверки заказа?","answer":"Фактическую длительность доставки по тому же ключу, что использовался при прогнозе.","notes":"\u003cp class=\"slide-reference\">Слайд 9 из 17\u003c/p>\u003cp>К возвращению вспомните команду, которую сможет запустить получатель, её вход и источник фактического ответа.\u003c/p>\n\u003cp>Десять минут.\u003c/p>\n\u003cp>После перерыва сравним, как выглядят одинаково честные защиты для доставки, клиентских групп и временного прогноза.\u003c/p>\n","kind":"break","activity":false,"work":"","start":58,"end":68},{"title":"Что считать честным проектным опытом?","screen":"\u003carticle aria-label=\"Слайд 10\">\u003ch1>Что считать честным проектным опытом?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"lesson-steps\">\u003cdiv class=\"step-cards\" aria-live=\"polite\">\u003cdiv class=\"step-card\">\u003cp class=\"step-title\">1. Обучение\u003c/p>\u003cp>По ранним данным обучаем конвейер и сохраняем параметры.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">2. Выбор\u003c/p>\u003cp>По проверочным данным выбираем вариант по заранее принятому правилу оценки.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">3. Итог\u003c/p>\u003cp>Открываем отложенные ответы. Новая настройка потребует ещё не открывавшихся данных.\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"step-controls\">\u003cbutton type=\"button\" class=\"step-prev\" disabled>← Предыдущий этап\u003c/button>\u003cspan class=\"step-number\">Этап 1 из 3\u003c/span>\u003cbutton type=\"button\" class=\"step-next\">Следующий этап →\u003c/button>\u003c/div>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">После открытия итоговых ответов участник изменил настройку. Как теперь использовать эти строки?\u003c/p>\u003c/div>\u003c/article>","question":"После открытия итоговых ответов участник изменил настройку. Как теперь использовать эти строки?","answer":"Они участвовали в выборе. Фиксируйте новый вариант и оценивайте его на ещё не открывавшихся объектах.","notes":"\u003cp class=\"slide-reference\">Слайд 10 из 17\u003c/p>\u003cp>Сыграем момент после первой итоговой оценки. Вы увидели большой промах, разобрали его и нашли способ изменить порог или признаки. Это нормальная работа над моделями. На каких строках теперь можно честно получить независимую оценку новой версии?\u003c/p>\n\u003cp>Ориентир служит точкой отсчёта на той же задаче и тех же объектах. Правило выбора заранее называет метрику, сравниваемую настройку и проверочную часть. Например, для обзвона фиксируем цену каждой ошибки и подбираем порог только по части для выбора. После просмотра итоговых меток результат остаётся полезным для анализа промахов. Если анализ привёл к новому порогу, этот порог требует отдельной итоговой оценки на следующих объектах.\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Обучение.\u003c/strong> По ранним данным обучаем конвейер и сохраняем параметры.\u003c/li>\n\u003cli>\u003cstrong>Выбор.\u003c/strong> По проверочным данным выбираем вариант по заранее принятому правилу оценки.\u003c/li>\n\u003cli>\u003cstrong>Итог.\u003c/strong> Открываем отложенные ответы. Новая настройка потребует ещё не открывавшихся данных.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> После открытия итоговых ответов участник изменил настройку. Как теперь использовать эти строки?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Они участвовали в выборе. Фиксируйте новый вариант и оценивайте его на ещё не открывавшихся объектах.\u003c/p>\n\u003cp>Для классификации и регрессии в итоге появляются правильные ответы. Но в проекте о покупателях готовой разметки групп нет. Нужен вывод другого вида. Посмотрим, что в таком случае можно защитить данными.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":68,"end":74},{"title":"Если правильных классов нет","screen":"\u003carticle aria-label=\"Слайд 11\">\u003ch1>Если правильных классов нет\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Два снимка по 5 покупателей → 4 общих ключа → 6 сравниваемых пар.\u003c/p>\u003cp>Охват каждого снимка: 4 из 5. Согласие групп вычисляется на общих покупателях.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если правильных классов нет, что может показать защита на двух снимках магазина?\u003c/p>\u003c/div>\u003c/article>","question":"Если правильных классов нет, что может показать защита на двух снимках магазина?","answer":"Укажите общие ключи и охват, затем измерьте согласованность разбиения для общих покупателей. Для решения о работе с клиентом дополнительно нужны предметные наблюдения.","notes":"\u003cp class=\"slide-reference\">Слайд 11 из 17\u003c/p>\u003cp>Если у магазина две версии групп, начните со списков людей. Сначала найдите тех, для кого существуют оба ответа. Потом выберите пару и проверьте, остались ли покупатели вместе. Так собеседник сможет восстановить, что означает устойчивость, даже если номера кластеров сменились.\u003c/p>\n\u003cp>Охват показывает, какую долю каждого снимка удалось сопоставить по ключу. Если общих клиентов четыре из пяти в каждом снимке, охват равен 80 % с обеих сторон. Из четырёх клиентов получается шесть пар. Для пары сравниваем, остались ли оба человека вместе или порознь после повторного обучения. Переименование групп этих ответов не меняет. Высокое согласие характеризует устойчивость состава среди пересечения. Чтобы обосновать пользу предложения для группы, нужны данные о реакции клиентов.\u003c/p>\n\u003cp>Два снимка по 5 покупателей → 4 общих ключа → 6 сравниваемых пар.\u003c/p>\n\u003cp>Охват каждого снимка: 4 из 5. Согласие групп вычисляется на общих покупателях.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если правильных классов нет, что может показать защита на двух снимках магазина?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Укажите общие ключи и охват, затем измерьте согласованность разбиения для общих покупателей. Для решения о работе с клиентом дополнительно нужны предметные наблюдения.\u003c/p>\n\u003cp>Метод проверки зависит от того, какую задачу решал проект. При передаче любой из моделей нужно ещё дать другому человеку возможность воспроизвести один пример самостоятельно. Для этого проведём короткую репетицию получателя.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":74,"end":80},{"title":"Как проверить чужой протокол?","screen":"\u003carticle aria-label=\"Слайд 12\">\u003ch1>Как проверить чужой протокол?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Проект\u003c/th>\u003cth scope=\"col\">Ключ ответа\u003c/th>\u003cth scope=\"col\">Условие оценки\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Доставка\u003c/td>\u003ctd>Заказ\u003c/td>\u003ctd>Прогноз и факт по одному заказу\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Клиентские группы\u003c/td>\u003ctd>Покупатель\u003c/td>\u003ctd>Две сопоставимые записи по общим покупателям\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Прокат\u003c/td>\u003ctd>Целевой час и выпуск\u003c/td>\u003ctd>Оба метода используют одинаково доступные сведения\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Найдите дефект. Автор сравнил среднюю ошибку прогноза на всех заказах с ошибкой ориентира только на полностью закрытых коротких заказах.\u003c/p>\u003c/div>\u003c/article>","question":"Найдите дефект. Автор сравнил среднюю ошибку прогноза на всех заказах с ошибкой ориентира только на полностью закрытых коротких заказах.","answer":"Повторить расчёт на одном наборе фактов и указать его охват. Если берём неполный поток, назвать признаки выпавших заказов и ограничить вывод этими данными.","notes":"\u003cp class=\"slide-reference\">Слайд 12 из 17\u003c/p>\u003cp>Для доставки прогноз соединяем с фактом по заказу. Для клиентских групп сравниваем две метки одного покупателя. Для проката к целевому часу надо добавить момент выпуска. Иначе в одну строку могут попасть полуночный прогноз на целый день и утренний прогноз на ближайший час. Горизонт указываем отдельно.\u003c/p>\n\u003cp>Возьмите дефект из вопроса. В первой колонке могут быть пригодные значения по всем заказам, но оценить ошибку можно только у закрытых. Допустимо рассчитать число прогнозов на всём потоке и отдельно измерить ошибку на общем подмножестве с фактами. Каждый показатель получает свой знаменатель, а вывод о сравнении относится к общим объектам.\u003c/p>\n\u003cp>Для нового вида услуги её долю среди полученных заказов можно посчитать сразу. Позже сравним ошибки по закрытым заказам новой и обычной услуг. До сравнения выберем период и минимальное число фактов, при котором сможем его провести.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Проект\u003c/th>\n  \u003cth>Ключ ответа\u003c/th>\n  \u003cth>Условие оценки\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Доставка\u003c/td>\n  \u003ctd>Заказ\u003c/td>\n  \u003ctd>Прогноз и факт по одному заказу\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Клиентские группы\u003c/td>\n  \u003ctd>Покупатель\u003c/td>\n  \u003ctd>Две сопоставимые записи по общим покупателям\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Прокат\u003c/td>\n  \u003ctd>Целевой час и выпуск\u003c/td>\n  \u003ctd>Оба метода используют одинаково доступные сведения\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Найдите дефект. Автор сравнил среднюю ошибку прогноза на всех заказах с ошибкой ориентира только на полностью закрытых коротких заказах.\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Повторить расчёт на одном наборе фактов и указать его охват. Если берём неполный поток, назвать признаки выпавших заказов и ограничить вывод этими данными.\u003c/p>\n\u003cp>Применим это правило на практике. Передадим папку соседу, поменяем вход и проверим, какие результаты он может подтвердить.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":80,"end":90},{"title":"Репетиция защиты в отдельной папке","screen":"\u003carticle aria-label=\"Слайд 13\">\u003ch1>Репетиция защиты в отдельной папке\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Вход для нового запуска\u003c/th>\u003cth scope=\"col\">Ожидаемое свидетельство\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Прежние строки в обратном порядке\u003c/td>\u003ctd>Те же ответы для тех же ключей\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Файл без столбца km\u003c/td>\u003ctd>Сообщение о схеме входа, расчёт не начат\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cpre>\u003ccode>python predict.py --model pipeline.joblib --input orders.csv --output predictions.csv\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Сосед успешно запустил применение. Какие два изменения входа помогут выяснить, что именно он проверил?\u003c/p>\u003c/div>\u003c/article>","question":"Сосед успешно запустил применение. Какие два изменения входа помогут выяснить, что именно он проверил?","answer":"Переставьте строки и сверьте результат по ключам. Затем удалите обязательный признак и прочитайте сообщение. Для вывода о качестве отдельно нужны известные факты.","notes":"\u003cp class=\"slide-reference\">Слайд 13 из 17\u003c/p>\u003cp>Сейчас получатель видит только инструкцию. Ему нужно самостоятельно найти модель, вход и ожидаемый результат. Если какого-то пути или имени файла в тексте не хватает, мы сможем уточнить инструкцию до передачи.\u003c/p>\n\u003cp>На экране команда, которую получатель выполняет в папке с моделью, программой и новыми заказами. Выходной файл появится в той же папке. Для двух подходящих заказов можно заранее записать пары «ключ, ответ» и сверить их после перестановки. Для пакета без обязательного столбца проверяем, объясняет ли сообщение, что исправить. Так мы выясним, может ли другой человек повторить работу по инструкции.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Вход для нового запуска\u003c/th>\n  \u003cth>Ожидаемое свидетельство\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Прежние строки в обратном порядке\u003c/td>\n  \u003ctd>Те же ответы для тех же ключей\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Файл без столбца km\u003c/td>\n  \u003ctd>Сообщение о схеме входа, расчёт не начат\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cpre>\u003ccode>python predict.py --model pipeline.joblib --input orders.csv --output predictions.csv\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Сосед успешно запустил применение. Какие два изменения входа помогут выяснить, что именно он проверил?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Переставьте строки и сверьте результат по ключам. Затем удалите обязательный признак и прочитайте сообщение. Для вывода о качестве отдельно нужны известные факты.\u003c/p>\n\u003cp>Когда инструкция работает на двух заказах, усложним разговор. Коллега проведёт расчёт и должен объяснить, что именно говорит получившийся результат. Возьмём факты, которые пока были скрыты.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":90,"end":97},{"title":"Микропроект «Примите модель от другой команды»","screen":"\u003carticle aria-label=\"Слайд 14\">\u003ch1>Микропроект «Примите модель от другой команды»\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Воспроизведите пакетный прогноз. Испытайте ошибки входа. Затем сверьте прогнозы с фактами по ключам.\u003c/p>\u003cbutton id=\"work-open\" aria-haspopup=\"dialog\">Открыть задание и код\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как доказать принимающей стороне, что прогнозы воспроизводимы, а проверка качества рассчитана по правильным заказам?\u003c/p>\u003c/div>\u003c/article>","question":"Как доказать принимающей стороне, что прогнозы воспроизводимы, а проверка качества рассчитана по правильным заказам?","answer":"","notes":"\u003cp class=\"slide-reference\">Слайд 14 из 17\u003c/p>\u003cp>На работу 32 минуты. Для запуска нужны pandas, NumPy, scikit-learn и joblib из среды курса. Автор скачивает три файла в одну папку и сохраняет модель командой \u003ccode>python train.py --data history.csv --model pipeline.joblib\u003c/code>. История остаётся у автора. В отдельную принимающую папку передаются \u003ccode>predict.py\u003c/code>, созданный \u003ccode>pipeline.joblib\u003c/code>, входной пример и сведения о версиях среды. Если преподаватель подготовил модель заранее, можно сразу начать с папки получателя. Используйте файл модели, созданный в этом опыте.\u003c/p>\n\u003cp>\u003ca href=\"data:text/csv;base64,aWQsa20sc2VydmljZSxtaW51dGVzCmEsMSxyZWd1bGFyLDcKYiwyLHJlZ3VsYXIsOQpjLDQscmVndWxhciwxMwpkLDYscmVndWxhciwxNwplLDEsZXhwcmVzcyw1CmYsMixleHByZXNzLDcKZyw0LGV4cHJlc3MsMTEKaCw2LGV4cHJlc3MsMTUK\" download=\"history.csv\">Учебная история заказов\u003c/a> · \u003ca href=\"data:text/x-python;base64,IiIi0KPRh9C10LHQvdCw0Y8g0LTQtdC80L7QvdGB0YLRgNCw0YbQuNGPINGB0L7RhdGA0LDQvdC10L3QuNGPINC/0L7Qu9C90L7Qs9C+INC60L7QvdCy0LXQudC10YDQsCDQvdCwINGD0YHQu9C+0LLQvdGL0YUg0LfQsNC60LDQt9Cw0YUuIiIiCmltcG9ydCBhcmdwYXJzZQppbXBvcnQgc3lzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKaW1wb3J0IGpvYmxpYgppbXBvcnQgcGFuZGFzIGFzIHBkCmZyb20gc2tsZWFybi5jb21wb3NlIGltcG9ydCBDb2x1bW5UcmFuc2Zvcm1lcgpmcm9tIHNrbGVhcm4ubGluZWFyX21vZGVsIGltcG9ydCBMaW5lYXJSZWdyZXNzaW9uCmZyb20gc2tsZWFybi5waXBlbGluZSBpbXBvcnQgbWFrZV9waXBlbGluZQpmcm9tIHNrbGVhcm4ucHJlcHJvY2Vzc2luZyBpbXBvcnQgT25lSG90RW5jb2RlcgoKCmRlZiBtYWluKCk6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLWRhdGEiLCB0eXBlPVBhdGgsIHJlcXVpcmVkPVRydWUpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLW1vZGVsIiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIHRhYmxlID0gcGQucmVhZF9jc3YoYXJncy5kYXRhKQogICAgZmVhdHVyZXMgPSBbImttIiwgInNlcnZpY2UiXQogICAgdHJhbnNmb3JtZXIgPSBDb2x1bW5UcmFuc2Zvcm1lcihbCiAgICAgICAgKCJrbSIsICJwYXNzdGhyb3VnaCIsIFsia20iXSksCiAgICAgICAgKCJzZXJ2aWNlIiwgT25lSG90RW5jb2RlcihoYW5kbGVfdW5rbm93bj0iaWdub3JlIiksIFsic2VydmljZSJdKSwKICAgIF0pCiAgICBwaXBlbGluZSA9IG1ha2VfcGlwZWxpbmUodHJhbnNmb3JtZXIsIExpbmVhclJlZ3Jlc3Npb24oKSkKICAgIHBpcGVsaW5lLmZpdCh0YWJsZVtmZWF0dXJlc10sIHRhYmxlWyJtaW51dGVzIl0pCiAgICBqb2JsaWIuZHVtcChwaXBlbGluZSwgYXJncy5tb2RlbCkKICAgIHByaW50KGYi0J7QsdGD0YfQsNGO0YnQuNGFINC30LDQutCw0LfQvtCyOiB7bGVuKHRhYmxlKX0iKQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuc3Rkb3V0LnJlY29uZmlndXJlKGVuY29kaW5nPSJ1dGYtOCIpCiAgICBtYWluKCkK\" download=\"train.py\">Программа обучения\u003c/a> · \u003ca href=\"data:text/x-python;base64,IiIi0J3QvtCy0YvQuSDQv9GA0L7RhtC10YHRgSDRh9C40YLQsNC10YIg0LTQvtCy0LXRgNC10L3QvdGL0Lkg0LrQvtC90LLQtdC50LXRgCDQuCDQstC+0LfQstGA0LDRidCw0LXRgiDRgNC10LfRg9C70YzRgtCw0YIg0L/QviDQutC70Y7Rh9GDLiIiIgppbXBvcnQgYXJncGFyc2UKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCmltcG9ydCBqb2JsaWIKaW1wb3J0IG51bXB5IGFzIG5wCmltcG9ydCBwYW5kYXMgYXMgcGQKCgpkZWYgcHJlZGljdChtb2RlbF9wYXRoLCBpbnB1dF9wYXRoKToKICAgIGZyYW1lID0gcGQucmVhZF9jc3YoaW5wdXRfcGF0aCkKICAgIHJlcXVpcmVkID0geyJpZCIsICJrbSIsICJzZXJ2aWNlIn0KICAgIGlmIHNldChmcmFtZSkgIT0gcmVxdWlyZWQ6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigi0J7QttC40LTQsNGO0YLRgdGPINGB0YLQvtC70LHRhtGLIGlkLCBrbSwgc2VydmljZSIpCiAgICBpZiBmcmFtZS5lbXB0eSBvciBmcmFtZVsiaWQiXS5pc25hKCkuYW55KCkgb3IgZnJhbWVbImlkIl0uZHVwbGljYXRlZCgpLmFueSgpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoItCd0YPQttC10L0g0L3QtdC/0YPRgdGC0L7QuSDQv9Cw0LrQtdGCINGBINGD0L3QuNC60LDQu9GM0L3Ri9C80Lgg0LrQu9GO0YfQsNC80LgiKQogICAgZGlzdGFuY2UgPSBwZC50b19udW1lcmljKGZyYW1lWyJrbSJdLCBlcnJvcnM9InJhaXNlIikKICAgIGlmIG5vdCBucC5pc2Zpbml0ZShkaXN0YW5jZSkuYWxsKCkgb3IgKGRpc3RhbmNlIDwgMCkuYW55KCkgb3IgZnJhbWVbInNlcnZpY2UiXS5pc25hKCkuYW55KCk6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigi0J/RgNC+0LLQtdGA0YzRgtC1INGA0LDRgdGB0YLQvtGP0L3QuNC1INC4INCy0LjQtCDRg9GB0LvRg9Cz0LgiKQogICAgIyDQn9GA0LXQv9C+0LTQsNCy0LDRgtC10LvRjCDQv9C10YDQtdC00LDRkdGCINC/0YPRgtGMINGC0L7Qu9GM0LrQviDQuiDRgdC+0LHRgdGC0LLQtdC90L3QvtC80YMg0L/RgNC+0LLQtdGA0LXQvdC90L7QvNGDINGE0LDQudC70YMuCiAgICBtb2RlbCA9IGpvYmxpYi5sb2FkKG1vZGVsX3BhdGgpCiAgICByZXR1cm4gcGQuRGF0YUZyYW1lKHsiaWQiOiBmcmFtZVsiaWQiXSwgIm1pbnV0ZXMiOiBtb2RlbC5wcmVkaWN0KGZyYW1lW1sia20iLCAic2VydmljZSJdXSl9KQoKCmRlZiBtYWluKCk6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLW1vZGVsIiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1pbnB1dCIsIHR5cGU9UGF0aCwgcmVxdWlyZWQ9VHJ1ZSkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tb3V0cHV0IiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIHByZWRpY3QoYXJncy5tb2RlbCwgYXJncy5pbnB1dCkudG9fY3N2KGFyZ3Mub3V0cHV0LCBpbmRleD1GYWxzZSkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgc3lzLnN0ZGVyci5yZWNvbmZpZ3VyZShlbmNvZGluZz0idXRmLTgiKQogICAgbWFpbigpCg==\" download=\"predict.py\">Программа применения\u003c/a>.\u003c/p>\n\u003cp>Первые 6 минут посвятите чтению входа. Договоритесь, кто автор, кто получатель. Подготовьте orders.csv со столбцами id, km, service и тремя строками на экране. Получатель запускает \u003ccode>python predict.py --model pipeline.joblib --input orders.csv --output predictions.csv\u003c/code>. Если работаете без Python, используйте правила 5 + 2 × км для обычной услуги и 3 + 2 × км для срочной, чтобы получить эталонный выход для обсуждения.\u003c/p>\n\u003cp>За следующие 8 минут переставьте строки входа и повторите команду. Сверьте ключи и числа. Затем попробуйте вход без km, вход с дублированным u и вход с расстоянием −1. Запишите, какую реакцию ожидали и какой ответ увидели. Для отрицательного случая укажите, как понять, что существующий файл выхода относится к предыдущему запуску.\u003c/p>\n\u003cp>Следующие 10 минут отведите на функцию audit. На вход подайте пары из выходного файла и список фактов. Отдельно проверяйте уникальность ключей в каждом источнике. После совмещения по ключам верните число совпадений, всего прогнозов и MAE либо None, если все факты ещё в пути. Проверяйте вручную один частичный результат и затем меняйте порядок фактов.\u003c/p>\n\u003cp>За 6 минут проверьте перенос. Заказ w выходит за диапазон наблюдавшихся расстояний, но формат подходит. Предскажите его ответ и затем откройте факт. Добавьте второй факт с ключом u и объясните, почему словарь нельзя строить до проверки ключей. Для оценки сравните модель и постоянный ориентир 12 минут на одинаковых доступных фактах.\u003c/p>\n\u003cp>За 2 минуты подпишите выходную таблицу. Для зачёта нужны отдельная команда применения, корректная проверка по ключам, один диагностированный неверный вход, MAE с её охватом и осторожное утверждение о новом городе. Те, кто закончил раньше, повторяют проверку для неизвестного тарифа и формулируют, какие новые данные потребуются.\u003c/p>\n\u003cp>Воспроизведите пакетный прогноз. Испытайте ошибки входа. Затем сверьте прогнозы с фактами по ключам.\u003c/p>\n\u003cpre>\u003ccode class=\"language-python\">orders = [(&quot;u&quot;,3,&quot;regular&quot;), (&quot;v&quot;,5,&quot;express&quot;), (&quot;w&quot;,30,&quot;regular&quot;)]\nfacts = [(&quot;u&quot;,12), (&quot;v&quot;,10), (&quot;w&quot;,40)]\ndef audit(predictions, facts):\n    # Верните число совпадений, число прогнозов и MAE или None.\n    raise NotImplementedError\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как доказать принимающей стороне, что прогнозы воспроизводимы, а проверка качества рассчитана по правильным заказам?\u003c/p>\n\u003cp>Используйте свой пакет как предмет короткой защиты. Получатель задаёт один вопрос о работе программы и один вопрос о доказательстве качества.\u003c/p>\n","kind":"project","activity":false,"work":"\u003cp>Воспроизведите пакетный прогноз. Испытайте ошибки входа. Затем сверьте прогнозы с фактами по ключам.\u003c/p>\n\u003cpre>\u003ccode class=\"language-python\">orders = [(&quot;u&quot;,3,&quot;regular&quot;), (&quot;v&quot;,5,&quot;express&quot;), (&quot;w&quot;,30,&quot;regular&quot;)]\nfacts = [(&quot;u&quot;,12), (&quot;v&quot;,10), (&quot;w&quot;,40)]\ndef audit(predictions, facts):\n    # Верните число совпадений, число прогнозов и MAE или None.\n    raise NotImplementedError\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Как доказать принимающей стороне, что прогнозы воспроизводимы, а проверка качества рассчитана по правильным заказам?\u003c/strong>\u003c/p>\n\u003cp>На работу 32 минуты. Для запуска нужны pandas, NumPy, scikit-learn и joblib из среды курса. Автор скачивает три файла в одну папку и сохраняет модель командой \u003ccode>python train.py --data history.csv --model pipeline.joblib\u003c/code>. История остаётся у автора. В отдельную принимающую папку передаются \u003ccode>predict.py\u003c/code>, созданный \u003ccode>pipeline.joblib\u003c/code>, входной пример и сведения о версиях среды. Если преподаватель подготовил модель заранее, можно сразу начать с папки получателя. Используйте файл модели, созданный в этом опыте.\u003c/p>\n\u003cp>\u003ca href=\"data:text/csv;base64,aWQsa20sc2VydmljZSxtaW51dGVzCmEsMSxyZWd1bGFyLDcKYiwyLHJlZ3VsYXIsOQpjLDQscmVndWxhciwxMwpkLDYscmVndWxhciwxNwplLDEsZXhwcmVzcyw1CmYsMixleHByZXNzLDcKZyw0LGV4cHJlc3MsMTEKaCw2LGV4cHJlc3MsMTUK\" download=\"history.csv\">Учебная история заказов\u003c/a> · \u003ca href=\"data:text/x-python;base64,IiIi0KPRh9C10LHQvdCw0Y8g0LTQtdC80L7QvdGB0YLRgNCw0YbQuNGPINGB0L7RhdGA0LDQvdC10L3QuNGPINC/0L7Qu9C90L7Qs9C+INC60L7QvdCy0LXQudC10YDQsCDQvdCwINGD0YHQu9C+0LLQvdGL0YUg0LfQsNC60LDQt9Cw0YUuIiIiCmltcG9ydCBhcmdwYXJzZQppbXBvcnQgc3lzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKaW1wb3J0IGpvYmxpYgppbXBvcnQgcGFuZGFzIGFzIHBkCmZyb20gc2tsZWFybi5jb21wb3NlIGltcG9ydCBDb2x1bW5UcmFuc2Zvcm1lcgpmcm9tIHNrbGVhcm4ubGluZWFyX21vZGVsIGltcG9ydCBMaW5lYXJSZWdyZXNzaW9uCmZyb20gc2tsZWFybi5waXBlbGluZSBpbXBvcnQgbWFrZV9waXBlbGluZQpmcm9tIHNrbGVhcm4ucHJlcHJvY2Vzc2luZyBpbXBvcnQgT25lSG90RW5jb2RlcgoKCmRlZiBtYWluKCk6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLWRhdGEiLCB0eXBlPVBhdGgsIHJlcXVpcmVkPVRydWUpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLW1vZGVsIiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIHRhYmxlID0gcGQucmVhZF9jc3YoYXJncy5kYXRhKQogICAgZmVhdHVyZXMgPSBbImttIiwgInNlcnZpY2UiXQogICAgdHJhbnNmb3JtZXIgPSBDb2x1bW5UcmFuc2Zvcm1lcihbCiAgICAgICAgKCJrbSIsICJwYXNzdGhyb3VnaCIsIFsia20iXSksCiAgICAgICAgKCJzZXJ2aWNlIiwgT25lSG90RW5jb2RlcihoYW5kbGVfdW5rbm93bj0iaWdub3JlIiksIFsic2VydmljZSJdKSwKICAgIF0pCiAgICBwaXBlbGluZSA9IG1ha2VfcGlwZWxpbmUodHJhbnNmb3JtZXIsIExpbmVhclJlZ3Jlc3Npb24oKSkKICAgIHBpcGVsaW5lLmZpdCh0YWJsZVtmZWF0dXJlc10sIHRhYmxlWyJtaW51dGVzIl0pCiAgICBqb2JsaWIuZHVtcChwaXBlbGluZSwgYXJncy5tb2RlbCkKICAgIHByaW50KGYi0J7QsdGD0YfQsNGO0YnQuNGFINC30LDQutCw0LfQvtCyOiB7bGVuKHRhYmxlKX0iKQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICBzeXMuc3Rkb3V0LnJlY29uZmlndXJlKGVuY29kaW5nPSJ1dGYtOCIpCiAgICBtYWluKCkK\" download=\"train.py\">Программа обучения\u003c/a> · \u003ca href=\"data:text/x-python;base64,IiIi0J3QvtCy0YvQuSDQv9GA0L7RhtC10YHRgSDRh9C40YLQsNC10YIg0LTQvtCy0LXRgNC10L3QvdGL0Lkg0LrQvtC90LLQtdC50LXRgCDQuCDQstC+0LfQstGA0LDRidCw0LXRgiDRgNC10LfRg9C70YzRgtCw0YIg0L/QviDQutC70Y7Rh9GDLiIiIgppbXBvcnQgYXJncGFyc2UKaW1wb3J0IHN5cwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKCmltcG9ydCBqb2JsaWIKaW1wb3J0IG51bXB5IGFzIG5wCmltcG9ydCBwYW5kYXMgYXMgcGQKCgpkZWYgcHJlZGljdChtb2RlbF9wYXRoLCBpbnB1dF9wYXRoKToKICAgIGZyYW1lID0gcGQucmVhZF9jc3YoaW5wdXRfcGF0aCkKICAgIHJlcXVpcmVkID0geyJpZCIsICJrbSIsICJzZXJ2aWNlIn0KICAgIGlmIHNldChmcmFtZSkgIT0gcmVxdWlyZWQ6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigi0J7QttC40LTQsNGO0YLRgdGPINGB0YLQvtC70LHRhtGLIGlkLCBrbSwgc2VydmljZSIpCiAgICBpZiBmcmFtZS5lbXB0eSBvciBmcmFtZVsiaWQiXS5pc25hKCkuYW55KCkgb3IgZnJhbWVbImlkIl0uZHVwbGljYXRlZCgpLmFueSgpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoItCd0YPQttC10L0g0L3QtdC/0YPRgdGC0L7QuSDQv9Cw0LrQtdGCINGBINGD0L3QuNC60LDQu9GM0L3Ri9C80Lgg0LrQu9GO0YfQsNC80LgiKQogICAgZGlzdGFuY2UgPSBwZC50b19udW1lcmljKGZyYW1lWyJrbSJdLCBlcnJvcnM9InJhaXNlIikKICAgIGlmIG5vdCBucC5pc2Zpbml0ZShkaXN0YW5jZSkuYWxsKCkgb3IgKGRpc3RhbmNlIDwgMCkuYW55KCkgb3IgZnJhbWVbInNlcnZpY2UiXS5pc25hKCkuYW55KCk6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigi0J/RgNC+0LLQtdGA0YzRgtC1INGA0LDRgdGB0YLQvtGP0L3QuNC1INC4INCy0LjQtCDRg9GB0LvRg9Cz0LgiKQogICAgIyDQn9GA0LXQv9C+0LTQsNCy0LDRgtC10LvRjCDQv9C10YDQtdC00LDRkdGCINC/0YPRgtGMINGC0L7Qu9GM0LrQviDQuiDRgdC+0LHRgdGC0LLQtdC90L3QvtC80YMg0L/RgNC+0LLQtdGA0LXQvdC90L7QvNGDINGE0LDQudC70YMuCiAgICBtb2RlbCA9IGpvYmxpYi5sb2FkKG1vZGVsX3BhdGgpCiAgICByZXR1cm4gcGQuRGF0YUZyYW1lKHsiaWQiOiBmcmFtZVsiaWQiXSwgIm1pbnV0ZXMiOiBtb2RlbC5wcmVkaWN0KGZyYW1lW1sia20iLCAic2VydmljZSJdXSl9KQoKCmRlZiBtYWluKCk6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigpCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KCItLW1vZGVsIiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1pbnB1dCIsIHR5cGU9UGF0aCwgcmVxdWlyZWQ9VHJ1ZSkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tb3V0cHV0IiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIHByZWRpY3QoYXJncy5tb2RlbCwgYXJncy5pbnB1dCkudG9fY3N2KGFyZ3Mub3V0cHV0LCBpbmRleD1GYWxzZSkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgc3lzLnN0ZGVyci5yZWNvbmZpZ3VyZShlbmNvZGluZz0idXRmLTgiKQogICAgbWFpbigpCg==\" download=\"predict.py\">Программа применения\u003c/a>.\u003c/p>\n\u003cp>Первые 6 минут посвятите чтению входа. Договоритесь, кто автор, кто получатель. Подготовьте orders.csv со столбцами id, km, service и тремя строками на экране. Получатель запускает \u003ccode>python predict.py --model pipeline.joblib --input orders.csv --output predictions.csv\u003c/code>. Если работаете без Python, используйте правила 5 + 2 × км для обычной услуги и 3 + 2 × км для срочной, чтобы получить эталонный выход для обсуждения.\u003c/p>\n\u003cp>За следующие 8 минут переставьте строки входа и повторите команду. Сверьте ключи и числа. Затем попробуйте вход без km, вход с дублированным u и вход с расстоянием −1. Запишите, какую реакцию ожидали и какой ответ увидели. Для отрицательного случая укажите, как понять, что существующий файл выхода относится к предыдущему запуску.\u003c/p>\n\u003cp>Следующие 10 минут отведите на функцию audit. На вход подайте пары из выходного файла и список фактов. Отдельно проверяйте уникальность ключей в каждом источнике. После совмещения по ключам верните число совпадений, всего прогнозов и MAE либо None, если все факты ещё в пути. Проверяйте вручную один частичный результат и затем меняйте порядок фактов.\u003c/p>\n\u003cp>За 6 минут проверьте перенос. Заказ w выходит за диапазон наблюдавшихся расстояний, но формат подходит. Предскажите его ответ и затем откройте факт. Добавьте второй факт с ключом u и объясните, почему словарь нельзя строить до проверки ключей. Для оценки сравните модель и постоянный ориентир 12 минут на одинаковых доступных фактах.\u003c/p>\n\u003cp>За 2 минуты подпишите выходную таблицу. Для зачёта нужны отдельная команда применения, корректная проверка по ключам, один диагностированный неверный вход, MAE с её охватом и осторожное утверждение о новом городе. Те, кто закончил раньше, повторяют проверку для неизвестного тарифа и формулируют, какие новые данные потребуются.\u003c/p>\n","start":97,"end":129},{"title":"Индивидуальная защита","screen":"\u003carticle aria-label=\"Слайд 15\">\u003ch1>Индивидуальная защита\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Ключ заказа\u003c/th>\u003cth scope=\"col\">Прогноз модели, мин\u003c/th>\u003cth scope=\"col\">Ориентир, мин\u003c/th>\u003cth scope=\"col\">Факт, мин\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>u\u003c/td>\u003ctd>11\u003c/td>\u003ctd>12\u003c/td>\u003ctd>12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>v\u003c/td>\u003ctd>13\u003c/td>\u003ctd>12\u003c/td>\u003ctd>10\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как показать на защите, что вы понимаете работу своего метода?\u003c/p>\u003c/div>\u003c/article>","question":"Как показать на защите, что вы понимаете работу своего метода?","answer":"Выберите новый объект, объясните его прогноз и заранее предскажите эффект одного изменения. После запуска покажите, где ваше объяснение совпало с результатом.","notes":"\u003cp class=\"slide-reference\">Слайд 15 из 17\u003c/p>\u003cp>Теперь в таблице есть факты. Для обычного u прогноз равен 11 минутам, доставка заняла 12. Для срочного v прогноз равен 13 минутам, доставка заняла 10. Сопоставим прогон модели и постоянный ориентир на тех же двух заказах. Средний абсолютный промах (MAE) равен среднему значению модулей разностей с фактом.\u003c/p>\n\u003cp>У модели получается (1 + 3)/2 = 2 минуты. Пусть простой ориентир всегда даёт 12 минут. На тех же заказах его ошибка (0 + 2)/2 = 1 минута. Что вы скажете руководителю о двух доставках? Что нужно будет проверить дополнительно, прежде чем выбрать модель для всего города?\u003c/p>\n\u003cp>Достаточный ответ на такую защиту называет условия и границу вывода. На двух условных заказах ориентир оказался ближе к фактам. Чтобы сделать вывод о новом городе, нужно до просмотра результатов выбрать период и меру ошибки, обеспечить общие ключи и повторить сравнение на более широком потоке.\u003c/p>\n\u003cp>Если ваш проект о временном ряде, сыграйте ту же сцену на одном выпуске. Назовите время прогноза и последнее доступное наблюдение. Затем задержите поступление этого наблюдения и заранее объясните, что изменится на входе. Такой опыт можно разобрать даже до общей оценки на будущем периоде.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Ключ заказа\u003c/th>\n  \u003cth>Прогноз модели, мин\u003c/th>\n  \u003cth>Ориентир, мин\u003c/th>\n  \u003cth>Факт, мин\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>u\u003c/td>\n  \u003ctd>11\u003c/td>\n  \u003ctd>12\u003c/td>\n  \u003ctd>12\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>v\u003c/td>\n  \u003ctd>13\u003c/td>\n  \u003ctd>12\u003c/td>\n  \u003ctd>10\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как показать на защите, что вы понимаете работу своего метода?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Выберите новый объект, объясните его прогноз и заранее предскажите эффект одного изменения. После запуска покажите, где ваше объяснение совпало с результатом.\u003c/p>\n\u003cp>Хорошая защита заканчивается честным утверждением о проверенных строках. Давайте теперь сформулируем его так, чтобы собеседник мог отличить прогноз срока, длительность запуска и измеренную ошибку.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":129,"end":138},{"title":"Какое обещание можно дать пользователю?","screen":"\u003carticle aria-label=\"Слайд 16\">\u003ch1>Какое обещание можно дать пользователю?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Утверждение коллеги\u003c/th>\u003cth scope=\"col\">Что потребовалось бы измерить\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>«Программа работала 11 минут»\u003c/td>\u003ctd>Длительность исполнения\u003c/td>\u003c/tr>\u003ctr>\u003ctd>«Для заказа u прогноз равен 11 минутам»\u003c/td>\u003ctd>Ответ по ключу u\u003c/td>\u003c/tr>\u003ctr>\u003ctd>«В новом городе средняя ошибка равна …»\u003c/td>\u003ctd>Прогнозы и факты по заказам\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какое обещание можно дать по сегодняшнему запуску и что предъявить на защите в подтверждение?\u003c/p>\u003c/div>\u003c/article>","question":"Какое обещание можно дать по сегодняшнему запуску и что предъявить на защите в подтверждение?","answer":"Для заказа u получен прогноз 11 минут. Приложите команду применения, вход с ключом и выходную строку. Время исполнения и среднюю ошибку доказывают другими измерениями.","notes":"\u003cp class=\"slide-reference\">Слайд 16 из 17\u003c/p>\u003cp>У коллеги три разных сообщения. Сначала он пишет, сколько работала программа. Затем показывает прогноз для заказа u. Наконец, присылает среднюю ошибку по городу. Каждое сообщение можно проверить по своему измерению.\u003c/p>\n\u003cp>Для прогноза важно явно подписать, к чему относится каждое измерение времени. Программа потратила некоторое время на вычисление. Предсказанные 11 минут относятся к длительности доставки. Если позже водитель подтвердит, что она заняла 12 минут, абсолютная ошибка на этом условном заказе составит |11 − 12| = 1 минута. Чтобы получить среднюю ошибку сервиса, повторяем тот же расчёт на серии заказов с указанным охватом и одинаковым правилом измерения.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Утверждение коллеги\u003c/th>\n  \u003cth>Что потребовалось бы измерить\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>«Программа работала 11 минут»\u003c/td>\n  \u003ctd>Длительность исполнения\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>«Для заказа u прогноз равен 11 минутам»\u003c/td>\n  \u003ctd>Ответ по ключу u\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>«В новом городе средняя ошибка равна …»\u003c/td>\n  \u003ctd>Прогнозы и факты по заказам\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какое обещание можно дать по сегодняшнему запуску и что предъявить на защите в подтверждение?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Для заказа u получен прогноз 11 минут. Приложите команду применения, вход с ключом и выходную строку. Время исполнения и среднюю ошибку доказывают другими измерениями.\u003c/p>\n\u003cp>Если последнее письмо содержит только прогноз, запросите факты и зафиксируйте период сравнения. Если речь только о заказе u, достаточно показать входную и выходную строки по одному ключу. Это позволяет закончить защиту конкретным проверяемым обещанием.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":138,"end":146},{"title":"Что принести на защиту?","screen":"\u003carticle aria-label=\"Слайд 17\">\u003ch1>Что принести на защиту?\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Один вход, проверенный прогноз, исходные команды и факт, на котором держится вывод.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">У вас появился факт по одному длинному заказу. Можно ли уже утверждать, что модель годится новому городу?\u003c/p>\u003c/div>\u003c/article>","question":"У вас появился факт по одному длинному заказу. Можно ли уже утверждать, что модель годится новому городу?","answer":"Можно назвать результат по этому заказу. Для оценки города нужны согласованный период, больше закрытых заказов и общий набор для модели и ориентира.","notes":"\u003cp class=\"slide-reference\">Слайд 17 из 17\u003c/p>\u003cp>Для защиты передайте одно свидетельство так, чтобы получатель сам нашёл ключ, команду и результат. В практических парах вы сделаете то же для своей задачи. Укажите, где ещё понадобились факты для более широкого вывода.\u003c/p>\n\u003cp>Один вход, проверенный прогноз, исходные команды и факт, на котором держится вывод.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> У вас появился факт по одному длинному заказу. Можно ли уже утверждать, что модель годится новому городу?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Можно назвать результат по этому заказу. Для оценки города нужны согласованный период, больше закрытых заказов и общий набор для модели и ориентира.\u003c/p>\n\u003cp>Завершите свою работу одним предложением о том, что фактически проверили, и следующим предложением о наблюдении, которое понадобится при переносе.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":146,"end":150}],"minutes":150}</script>
+<script>
+const experiments = new Map();
+function registerExperiment(n, build) { experiments.set(n, build); }
+(() => {
+  // В элементы результата попадают только подписи и числа из условий опыта.
+  function table(caption, headings, rows) {
+    return `<table aria-label="${caption}"><thead><tr>
+      ${headings.map(value => `<th scope="col">${value}</th>`).join("")}
+      </tr></thead><tbody>${rows.map(([key, ...cells]) => `<tr>
+        <th scope="row">${key}</th>${cells.map(value => `<td>${value}</td>`).join("")}
+      </tr>`).join("")}</tbody></table>`;
+  }
+
+  function mount(root, question, conditions, controls, calculate) {
+    root.innerHTML = `<p class="experiment-question">${question}</p>
+      <p class="experiment-conditions">${conditions}</p>
+      <form class="experiment-controls">
+        ${controls}
+        <button type="button" data-reset>Сначала</button>
+      </form>
+      <div class="experiment-result" data-result aria-live="polite" aria-atomic="true"></div>`;
+    const form = root.querySelector("form");
+    const result = root.querySelector("[data-result]");
+    const update = () => { result.innerHTML = calculate(form.elements); };
+    form.addEventListener("change", update);
+    form.addEventListener("submit", event => event.preventDefault());
+    form.querySelector("[data-reset]").addEventListener("click", () => {
+      form.reset();
+      update();
+    });
+    update();
+  }
+
+  function select(name, label, options) {
+    const choices = options.map(([value, text]) => `<option value="${value}">${text}</option>`).join("");
+    return `<label>${label} <select name="${name}" data-input>${choices}</select></label>`;
+  }
+
+  function number(value) {
+    return value.toLocaleString("ru-RU", {maximumFractionDigits: 5}).replace("-", "−");
+  }
+
+  registerExperiment(5, function (root) {
+    const controls = select("labels", "Номера во втором снимке", [["same","Прежние"],["swap","Поменять 0 и 1"]])
+      + select("buyer", "Покупатель Б", [["stay","Остаётся с А"],["move","Переходит к В"]]);
+    const before = new Map([["А",0],["Б",0],["В",1],["Г",1],["Д",1]]);
+    mount(root, "Сколько пар сохранит прежние отношения после смены номеров? А после перехода Б?",
+      "Два условных снимка магазина. Д есть только в первом, Е только во втором. Сравниваем общих покупателей по ключу.",
+      controls, fields => {
+        const after = new Map([["Е",1],["Г",1],["В",1],["Б",Number(fields.buyer.value === "move")],["А",0]]);
+        if (fields.labels.value === "swap") {
+          for (const [id, group] of after) after.set(id, 1 - group);
+        }
+        const ids = [...before.keys()].filter(id => after.has(id));
+        const changed = [];
+        let pairs = 0, togetherBefore = 0, togetherAfter = 0, togetherTwice = 0;
+        for (let i = 0; i < ids.length; i++) {
+          for (const other of ids.slice(i + 1)) {
+            const id = ids[i];
+            const oldPair = before.get(id) === before.get(other);
+            const newPair = after.get(id) === after.get(other);
+            pairs++;
+            togetherBefore += Number(oldPair);
+            togetherAfter += Number(newPair);
+            togetherTwice += Number(oldPair && newPair);
+            if (oldPair !== newPair) changed.push(id + other);
+          }
+        }
+        const expected = togetherBefore * togetherAfter / pairs;
+        const ari = (togetherTwice - expected) / ((togetherBefore + togetherAfter) / 2 - expected);
+        return table("Номера групп общих клиентов", ["Снимок", ...ids], [
+          ["Первый", ...ids.map(id => before.get(id))],
+          ["Второй", ...ids.map(id => after.get(id))]
+        ]) + `<p><strong>Совпадение по парам: ${pairs - changed.length} из ${pairs}.</strong>
+          Скорректированный индекс Рэнда: ${number(ari)}.</p>
+          <p class="experiment-note">${changed.length ? "Изменились пары " + changed.join(", ") + "." : "Все пары остались вместе или порознь, как прежде."}
+          Охват в каждом снимке: ${ids.length} из ${before.size}.</p>`;
+      });
+  });
+
+  registerExperiment(6, function (root) {
+    const controls = select("received", "Поступление последней записи", [["500","08:20"],["480","08:00"],["481","08:01"]])
+      + select("count", "Аренды за 07:00–08:00", [["16","16"],["160","160"]]);
+    mount(root, "Какое показание увидит диспетчер, если последняя запись придёт ровно в восемь?",
+      "Условный журнал. Прогноз выпускают в 08:00 на следующий час. Запись доступна с минуты поступления.",
+      controls, fields => {
+        const rows = [
+          {interval:"05:00–06:00", arrival:380, count:7},
+          {interval:"06:00–07:00", arrival:440, count:10},
+          {interval:"07:00–08:00", arrival:Number(fields.received.value), count:Number(fields.count.value)}
+        ];
+        const known = rows.filter(row => row.arrival <= 480);
+        const latest = known[known.length - 1];
+        const time = minutes => [Math.floor(minutes / 60), minutes % 60].map(v => String(v).padStart(2, "0")).join(":");
+        return table("Поступление почасовых отчётов", ["Час наблюдения","Поступление","Аренды","К 08:00"], rows.map(row =>
+          [row.interval,time(row.arrival),row.count,row.arrival <= 480 ? "Известно" : "Ещё в пути"]))
+          + `<p><strong>Последнее доступное число: ${latest.count}.</strong>
+            Это интервал ${latest.interval}. Получено записей: ${known.length} из ${rows.length}.</p>`;
+      });
+  });
+
+  registerExperiment(7, function (root) {
+    const controls = select("stage", "Действие", [["forward","Вычислить прогноз"],["backward","Вычислить градиент"],["step","Сделать один шаг"]])
+      + select("rate", "Величина шага η", [["0.1","0,1"],["0.5","0,5"],["1","1"]]);
+    mount(root, "В какой момент сдвинется скрытый вес? Уменьшится ли потеря при большом шаге?",
+      "Один условный пример. Вход и цель равны 1. Скрытый отклик h = max(0, w), прогноз ŷ = v · h, потеря L = (ŷ − 1)².",
+      controls, fields => {
+        const w = 1, v = 0.5, h = Math.max(0, w), prediction = v * h;
+        const delta = 2 * (prediction - 1);
+        const dw = delta * v * Number(w > 0), dv = delta * h;
+        const backward = fields.stage.value !== "forward", step = fields.stage.value === "step";
+        const rate = Number(fields.rate.value);
+        const newW = step ? w - rate * dw : w, newV = step ? v - rate * dv : v;
+        const updated = newV * Math.max(0, newW);
+        const gradients = backward ? [number(dw),number(dv)] : ["Ещё нет","Ещё нет"];
+        return table("Веса до и после выбранного действия", ["Параметр","До","Производная в начале","После"], [
+          ["Скрытый вес w",number(w),gradients[0],number(newW)],
+          ["Выходной вес v",number(v),gradients[1],number(newV)]
+        ]) + `<p><strong>Прогноз: ${number(updated)}. Потеря: ${number((updated - 1) ** 2)}.</strong></p>
+          <p class="experiment-note">${step ? "Обе поправки вычислены при прежних весах. Для скрытого веса: 1 − " + number(rate) + " × (−0,5) = " + number(newW) + "." :
+              backward ? "До скрытого веса: 2 × (0,5 − 1) × 0,5 × 1 = −0,5. Обе производные записаны." :
+              "В скрытом узле h = 1. До обновления ŷ = 0,5 × 1 = 0,5."}</p>`;
+      });
+  });
+
+  registerExperiment(8, function (root) {
+    const controls = select("scenario", "Пакет заказов", [
+      ["usual","Два заказа"],["reverse","Обратный порядок"],["missing","Пропущено расстояние"],["far","Другой город: 30 км"]
+    ]);
+    mount(root, "Что произойдёт с ответом для заказа u при перестановке строк? Что можно проверить в новом городе?",
+      "Учебная модель восьми заказов: 2 минуты на километр плюс 5 минут для обычной услуги или 3 для срочной. При обучении расстояния составляли 1–6 км.",
+      controls, fields => {
+        const scenario = fields.scenario.value;
+        const first = {id:"u", km:3, service:"обычная"}, second = {id:"v", km:5, service:"срочная"};
+        let orders = [first, second];
+        if (scenario === "reverse") orders.reverse();
+        if (scenario === "missing") orders = [{id:first.id, service:first.service}];
+        if (scenario === "far") orders = [{...first, km:30}];
+        const complete = orders.every(order => Object.hasOwn(order, "km"));
+        if (!complete) {
+          return table("Пакет без обязательного столбца", ["Ключ","Услуга"], orders.map(order => [order.id,order.service]))
+            + '<p><strong>Пакет отклонён. Выдано прогнозов: 0.</strong></p><p class="experiment-note">Сообщение программы: «Ожидаются столбцы id, km, service». Пропущен столбец расстояния km.</p>';
+        }
+        const predictions = orders.map(order => [order.id,order.km,order.service,2 * order.km + (order.service === "обычная" ? 5 : 3)]);
+        const explanation = scenario === "far" ? "Расстояние выходит за пределы обучающего примера. Для оценки ошибки нужны фактические длительности новых поездок." :
+          scenario === "reverse" ? "Первая строка теперь относится к заказу v. Сверьте обе пары «ключ и прогноз» с исходными." :
+          "Запомните пару для каждого ключа. В следующем пакете первым может стоять другой заказ.";
+        return table("Ответ по ключу заказа", ["Ключ","Километры","Услуга","Прогноз, мин"], predictions)
+          + `<p><strong>Выдано прогнозов: ${orders.length}.</strong> ${explanation}</p>`;
+      });
+  });
+})();
+
+// Дополнительные опыты пересчитывают условные примеры прямо в браузере.
+const classroomActivities = (() => {
+  const number = new Intl.NumberFormat("ru", {maximumFractionDigits: 2});
+  const format = value => number.format(value);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const score = (label, value) => "<p><strong>" + label + "</strong> " + value + "</p>";
+
+  function table(head, rows) {
+    return '<div class="table-wrap"><table><thead><tr>' +
+      head.map(label => '<th scope="col">' + label + '</th>').join("") +
+      "</tr></thead><tbody>" + rows.map(row => "<tr>" +
+        row.map(value => "<td>" + value + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>";
+  }
+
+  function bars(rows, units, max = Math.max(...rows.map(([, value]) => value))) {
+    return '<div class="activity-bars">' + rows.map(([label, value]) =>
+      '<div><span>' + label + '</span><meter min="0" max="' + Math.max(1, max) +
+      '" value="' + value + '" aria-label="' + label + '"></meter><strong>' +
+      format(value) + ' ' + units + '</strong></div>').join("") + '</div>';
+  }
+
+  function activity(container, question, fields, render) {
+    const form = document.createElement("form");
+    const intro = document.createElement("p");
+    intro.className = "experiment-question";
+    intro.textContent = question;
+    const controls = document.createElement("div");
+    controls.className = "experiment-controls";
+    const selects = fields.map(([name, options]) => {
+      const label = document.createElement("label");
+      label.textContent = name;
+      const select = document.createElement("select");
+      for (const [value, caption] of options) select.add(new Option(caption, value));
+      label.append(select);
+      controls.append(label);
+      return select;
+    });
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Сначала";
+    controls.append(reset);
+    const output = document.createElement("div");
+    output.className = "experiment-result activity-result";
+    output.setAttribute("aria-live", "polite");
+    const update = () => { output.innerHTML = render(...selects.map(s => s.value)); };
+    form.addEventListener("change", update);
+    reset.addEventListener("click", () => {
+      for (const select of selects) select.selectedIndex = 0;
+      update();
+    });
+    form.addEventListener("submit", event => event.preventDefault());
+    form.append(intro, controls, output);
+    container.append(form);
+    update();
+  }
+
+  return {
+    1(container) {
+      const rows = [["А", .91, 1], ["Б", .79, 0], ["В", .63, 1], ["Г", .63, 0],
+        ["Д", .42, 1], ["Е", .27, 0]];
+      activity(container, "Кого добавит один дополнительный звонок и как изменится полнота?",
+        [["Лимит звонков", rows.concat([[]]).map((_, i) => [i, String(i)])]], limit => {
+          const found = rows.slice(0, +limit).reduce((sum, row) => sum + row[2], 0);
+          return table(["Клиент", "Балл", "Ушёл", "Звонок"], rows.map(([id, value, actual], i) =>
+            [id, format(value), actual ? "да" : "нет", i < +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Точность среди звонков.", +limit ? found + " / " + limit : "Не определена при нуле звонков.") +
+            score("Полнота.", found + " / 3. Пропущено уходов " + (3 - found) + ".");
+        });
+    },
+    2(container) {
+      activity(container, "Какой общий резерв уменьшит цену промахов в трёх часах?",
+        [["Резерв на час", [0,5,10,15,20].map(n => [n, n + " велосипедов"])]], reserve => {
+          const plans = [90, 100, 110];
+          const facts = [105, 100, 95];
+          const rows = plans.map((value, i) => {
+            const total = value + +reserve;
+            const short = Math.max(facts[i] - total, 0);
+            const excess = Math.max(total - facts[i], 0);
+            return [value, facts[i], total, short, excess, 3 * short + excess];
+          });
+          return table(["План", "Факт", "С резервом", "Нехватка", "Излишек", "Цена"], rows) +
+            score("Общая цена.", rows.reduce((sum, row) => sum + row[5], 0) + " усл. ед.");
+        });
+    },
+    3(container) {
+      activity(container, "Какой метод выиграет, если длинный период получит больший вес?",
+        [["Что считаем одинаково важным", [["period", "Каждый период"], ["hour", "Каждый час"]]]],
+        unit => {
+          const weights = unit === "period" ? [1, 1] : [4, 16];
+          const average = (a, b) => (a * weights[0] + b * weights[1]) / (weights[0] + weights[1]);
+          const tree = average(1, 4), forest = average(3, 3);
+          return table(["Период", "Часов", "Дерево", "Лес"], [["Первый", 4, 1, 3], ["Второй", 16, 4, 3]]) +
+            bars([["Дерево", tree], ["Случайный лес", forest]], "аренд", 4) +
+            score("Меньше средний модуль ошибки.", tree < forest ? "У дерева." : "У леса.");
+        });
+    },
+    4(container) {
+      const docs = ["bonus prize", "bonus offer", "order ready", "order shipped"];
+      const words = [...new Set(docs.flatMap(doc => doc.split(" ")))].sort();
+      activity(container, "В каком режиме фраза из известных при чтении слов исчезнет из признаков?",
+        [["Минимум документов", [[1, "1 документ"], [2, "2 документа"]]],
+         ["Новое сообщение", ["prize ready", "bonus prize", "order"].map(s => [s, s])]],
+        (limit, message) => {
+          const frequencies = words.map(word => [word, docs.filter(doc => doc.split(" ").includes(word)).length]);
+          const kept = frequencies.filter(([, count]) => count >= +limit);
+          const present = kept.map(([word]) => word).filter(word => message.split(" ").includes(word));
+          return table(["Слово", "Документов", "В словаре"], frequencies.map(([word, count]) =>
+            [word, count, count >= +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Ненулевые признаки.", present.length ? present.join(", ") : "Нет, получился нулевой вектор.");
+        });
+    },
+    5(container) {
+      activity(container, "Останется ли покупатель у того же центра, если уменьшить вклад суммы?",
+        [["Масштаб суммы", [10,25,100].map(s => [s, s + " фунтов"])]], scale => {
+          const a = 1 + (80 / +scale) ** 2, b = 49 + (20 / +scale) ** 2;
+          return score("Клиент и центры.", "Клиент (3, 180 £), А (2, 100 £), Б (10, 200 £).") +
+            bars([["До центра А", a], ["До центра Б", b]], "", 70) +
+            score("Квадраты расстояний.", "Суммы разделены на " + scale + " перед расчётом.") +
+            score("Ближайший центр.", a < b ? "А." : "Б.");
+        });
+    },
+    6(container) {
+      const facts = [10, 14, 9, 13];
+      const seasonal = [8, 12, 10, 10];
+      const predictions = {1:[9,15,9,12], 24:[8,11,10,11]};
+      activity(container, "Сохранится ли преимущество модели при другом горизонте или наборе часов?",
+        [["Горизонт", [[1, "1 час"], [24, "24 часа"]]], ["Проверка", [[0, "Все часы"], [2, "Последние два"]]]],
+        (horizon, start) => {
+          const rows = facts.map((fact, i) => [i+1, fact, seasonal[i], predictions[horizon][i]]).slice(+start);
+          const mae = index => mean(rows.map(row => Math.abs(row[1] - row[index])));
+          return table(["Час", "Факт", "Сезонное правило", "Модель"], rows) +
+            bars([["Сезонное правило", mae(2)], ["Модель", mae(3)]], "аренды", 4) +
+            score("Показатель.", "Средний модуль ошибки на одних и тех же " + rows.length + " часах.");
+        });
+    },
+    7(container) {
+      const vertical = [-1,0,1,-1,0,1,-1,0,1], horizontal = [-1,-1,-1,0,0,0,1,1,1];
+      function grid(values, label, pixels) {
+        return '<figure class="activity-grid' + (pixels ? ' pixel-grid' : '') + '"><figcaption>' +
+          label + '</figcaption><div>' +
+          values.map(value => '<span' + (pixels && value ? ' class="lit"' : '') + '>' +
+            (value < 0 ? "−" + (-value) : value) + '</span>').join("") + '</div></figure>';
+      }
+      activity(container, "Какой отклик получим, если край или ядро повернуть, а светлое поменять с тёмным?",
+        [["Край", [["h", "Горизонтальный"], ["v", "Вертикальный"]]],
+         ["Ядро", [["v", "Вертикальная граница"], ["h", "Горизонтальная граница"]]],
+         ["Полярность", [[0, "Исходная"], [1, "Обратная"]]],
+         ["Выход", [[0, "Сырой"], [1, "После ReLU"]]]], (edge, kernel, invert, relu) => {
+          const patch = edge === "h" ? [0,0,0,1,1,1,1,1,1] : [0,1,1,0,1,1,0,1,1];
+          const values = +invert ? patch.map(value => 1 - value) : patch;
+          const weights = kernel === "v" ? vertical : horizontal;
+          const terms = values.map((value, i) => value * weights[i]);
+          const response = terms.reduce((sum, value) => sum + value, 0);
+          return '<div class="activity-grids">' + grid(values, "Окно", true) + grid(weights, "Ядро", false) +
+            grid(terms, "Произведения", false) + "</div>" +
+            score("Сумма.", format(response) + ".") +
+            score("Отклик на выходе.", format(+relu ? Math.max(0, response) : response) + ".");
+        });
+    },
+    8(container) {
+      const rows = [["u", 11, 12], ["v", 13, 10], ["w", 65, 40]];
+      activity(container, "Что можно сказать об ошибке, пока пришли факты только по части заказов?",
+        [["Поступили факты", [[0, "Ни одного"], [1, "u"], [2, "u и v"], [3, "u, v и w"]]]], count => {
+          const known = +count;
+          return table(["Ключ", "Прогноз, мин", "Факт, мин", "Промах, мин"],
+            rows.map(([key, prediction, actual], i) => [key, prediction, i < known ? actual : "Ожидаем",
+              i < known ? Math.abs(prediction - actual) : "—"])) +
+            score("Охват проверки.", known + " / 3.") +
+            score("Средний модуль ошибки.", known
+              ? format(mean(rows.slice(0, known).map(([, p, y]) => Math.abs(p - y)))) + " мин."
+              : "Пока нет ни одного факта.");
+        });
+    }
+  };
+})();
+
+(() => {
+  "use strict";
+  const deck = JSON.parse(document.getElementById("lecture-data").textContent);
+  const get = id => document.getElementById(id);
+  const stage = get("stage"), panel = get("panel"), body = get("panel-body");
+  const experiment = document.createElement("div");
+  const activity = document.createElement("div");
+  experiments.get(deck.module)(experiment);
+  classroomActivities[deck.module](activity);
+  let index = 0, trigger = null;
+
+  function fromHash() {
+    const match = /^#(\d+)$/.exec(location.hash);
+    return match ? Math.min(deck.slides.length, Math.max(1, Number(match[1]))) - 1 : 0;
+  }
+  function display(target, remember = true) {
+    index = Math.min(deck.slides.length - 1, Math.max(0, target));
+    const slide = deck.slides[index];
+    stage.innerHTML = slide.screen;
+    get("prev").disabled = index === 0;
+    get("next").disabled = index === deck.slides.length - 1;
+    get("reveal").hidden = !slide.answer;
+    get("counter").textContent = (index + 1) + " / " + deck.slides.length;
+    get("lab-open").textContent = index + 1 === deck.experiment.slide ? "Открыть опыт" : "К опыту";
+    if (remember) history.replaceState(null, "", "#" + (index + 1));
+    window.scrollTo(0, 0);
+  }
+  function openPanel(title, content, opener) {
+    trigger = opener;
+    get("panel-title").textContent = title;
+    body.replaceChildren();
+    if (typeof content === "string") body.innerHTML = content;
+    else body.append(content);
+    panel.showModal();
+    panel.scrollTop = 0;
+    get("close").focus({preventScroll: true});
+  }
+  function openReading(title, html, opener) {
+    openPanel(title, '<div class="notes-text">' + html + "</div>", opener);
+    for (const code of body.querySelectorAll("pre code.language-python")) {
+      const copy = document.createElement("button");
+      copy.className = "copy-code";
+      copy.textContent = "Скопировать код";
+      code.closest("pre").before(copy);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = "Код скопирован";
+        } catch {
+          const selection = window.getSelection(), range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Код выделен. Нажмите Ctrl+C";
+        }
+      };
+    }
+  }
+  get("prev").onclick = () => display(index - 1);
+  get("next").onclick = () => display(index + 1);
+  stage.addEventListener("change", event => {
+    if (event.target.id !== "augmentation-shift") return;
+    for (const variant of stage.querySelectorAll("[data-shift]")) {
+      variant.hidden = variant.dataset.shift !== event.target.value;
+    }
+  });
+  stage.addEventListener("click", event => {
+    const slide = deck.slides[index];
+    if (event.target.id === "activity-open") openPanel(slide.title, activity, event.target);
+    if (event.target.id === "work-open") openReading(slide.title, slide.work, event.target);
+  });
+  get("close").onclick = () => panel.close();
+  panel.addEventListener("close", () => {
+    body.replaceChildren();
+    if (trigger?.isConnected) trigger.focus({preventScroll: true});
+  });
+  panel.addEventListener("click", event => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
+  });
+  get("reveal").onclick = () => {
+    const slide = deck.slides[index];
+    openPanel("Разбор ответа", '<p class="question">' + slide.question + '</p><p class="answer">' + slide.answer + '</p>', get("reveal"));
+  };
+  get("notes").onclick = () => {
+    const s = deck.slides[index];
+    openReading(s.title, '<p class="notes-time">' + s.start + "–" + s.end + " мин.</p>" + s.notes, get("notes"));
+  };
+  get("contents").onclick = () => {
+    const list = document.createElement("ol");
+    list.className = "toc";
+    deck.slides.forEach((s, i) => {
+      const item = document.createElement("li"), button = document.createElement("button");
+      const number = document.createElement("span");
+      number.className = "num";
+      number.textContent = i + 1;
+      const time = document.createElement("span");
+      time.className = "toc-time";
+      time.textContent = s.start + "–" + s.end + " мин.";
+      button.append(number, s.title + (i + 1 === deck.experiment.slide || s.activity ? " · опыт" : ""), time);
+      button.setAttribute("aria-current", String(index === i));
+      button.onclick = () => { panel.close(); display(i); };
+      item.append(button); list.append(item);
+    });
+    const block = document.createElement("div"), footer = document.createElement("p");
+    footer.className = "toc-foot";
+    const catalog = document.createElement("a");
+    catalog.href = deck.catalog; catalog.textContent = "Каталог восьми занятий";
+    footer.append(catalog, " · " + deck.minutes + " минут с перерывом. Стрелки листают слайды. Esc закрывает окно.");
+    block.append(list, footer);
+    openPanel(deck.title, block, get("contents"));
+  };
+  get("lab-open").onclick = () => {
+    if (index + 1 !== deck.experiment.slide) { display(deck.experiment.slide - 1); return; }
+    openPanel(deck.experiment.title, experiment, get("lab-open"));
+  };
+  stage.addEventListener("click", event => {
+    const button = event.target.closest(".step-prev,.step-next");
+    if (!button) return;
+    const sequence = button.closest(".lesson-steps");
+    const cards = [...sequence.querySelectorAll(".step-card")];
+    const previous = sequence.querySelector(".step-prev");
+    const next = sequence.querySelector(".step-next");
+    const current = cards.findIndex(card => !card.hidden);
+    const target = current + (button === previous ? -1 : 1);
+    cards[current].hidden = true;
+    cards[target].hidden = false;
+    sequence.querySelector(".step-number").textContent = "Этап " + (target + 1) + " из " + cards.length;
+    previous.disabled = target === 0;
+    next.disabled = target === cards.length - 1;
+    if (button.disabled) (button === previous ? next : previous).focus({preventScroll: true});
+  });
+  get("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { openPanel("Полный экран", "<p>Для полноэкранного режима браузера нажмите F11.</p>", get("fullscreen")); }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    get("fullscreen").textContent = document.fullscreenElement ? "Свернуть экран" : "Во весь экран";
+  });
+  document.addEventListener("keydown", event => {
+    if (panel.open || event.ctrlKey || event.altKey || event.metaKey ||
+        event.target.closest("input,select,textarea")) return;
+    const keys = {ArrowLeft:index-1, PageUp:index-1, ArrowRight:index+1, PageDown:index+1, Home:0, End:deck.slides.length-1};
+    if (event.key in keys) { event.preventDefault(); display(keys[event.key]); }
+    else if (event.key === " " && !get("reveal").hidden && !event.target.closest("button,a,input,select,textarea")) {
+      event.preventDefault(); get("reveal").click();
+    }
+  });
+  window.addEventListener("hashchange", () => { if (panel.open) panel.close(); display(fromHash(), false); });
+  display(fromHash(), false);
+})();
+
+</script>
+</body></html>

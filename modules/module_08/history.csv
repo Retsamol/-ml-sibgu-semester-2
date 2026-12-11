@@ -1,0 +1,9 @@
+id,km,service,minutes
+a,1,regular,7
+b,2,regular,9
+c,4,regular,13
+d,6,regular,17
+e,1,express,5
+f,2,express,7
+g,4,express,11
+h,6,express,15

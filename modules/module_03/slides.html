@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Как выбрать модель для следующего периода?</title>
+<style>:root{color-scheme:light;--ink:#142e3c;--mute:#47616c;--teal:#006866;--paper:#fcfbf6;--line:#b8c9c7;--wash:#e6f0ec;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(19px,1.72vw,34px)/1.32 "Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=text],textarea{border:1px solid var(--line);border-radius:.38em;background:#fff;padding:.4em .73em;max-width:100%}
+textarea{resize:vertical;min-width:0}
+button,select{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#e1efea}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b74f14;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:650}
+button.primary:hover:not(:disabled){background:#004b4b}
+.toolbar,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:.57em 3.4vw;font-size:clamp(15px,1.28vw,23px);font-weight:550}
+.toolbar{justify-content:flex-end;border-bottom:1px solid var(--line)}
+.tools,.actions,.pager{display:flex;align-items:center;gap:.5em}.tools button{background:transparent;border-color:transparent}.tools button:hover{border-color:var(--line)}
+footer{background:#f0f4ef;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:1}
+#counter{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+#stage{width:100%;max-width:1850px;margin:auto;outline:none;align-self:center;padding:clamp(15px,2.2vh,34px) 5.4vw}
+#stage article{max-width:100%}
+h1,h2,h3,p,pre,figure{margin:0}h1{font-size:clamp(32px,3.35vw,65px);line-height:1.08;letter-spacing:-.035em;margin:.20em 0 .48em;font-weight:680;text-wrap:balance}
+h2{font-size:1.45em;line-height:1.15;letter-spacing:-.02em}
+.evidence{font-size:1.08em;display:grid;gap:.5em}
+.evidence p,.question,.answer{max-width:62em;text-wrap:pretty;overflow-wrap:anywhere}
+.evidence p:only-child{font-size:1.28em;max-width:44em}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;font-size:.97em;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #bed0cc;padding:.30em .66em;vertical-align:middle}
+th{font-weight:650;background:#dcebe5;color:#183d40}
+tbody tr:nth-child(even){background:#f0f4ef}
+pre{background:#e9efec;color:#153d46;border-left:.18em solid #17827b;padding:.54em .82em;font:clamp(19px,1.65vw,32px)/1.34 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.prompt{margin-top:clamp(14px,2.7vh,34px);padding:.48em 0 .1em .78em;border-left:.20em solid #c26c32;color:#303e44}
+.question{font-size:1.06em;font-weight:600}
+pre code{font:inherit}
+figure{width:100%;text-align:center}figure img{display:block;max-height:40vh;max-width:100%;width:auto;height:auto;object-fit:contain;margin:auto}
+figure figcaption{color:var(--mute);font-size:.75em;margin-top:.12em}
+.visual-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:1em}.visual-pair figure{grid-column:2;grid-row:1}
+.visual-pair figure img{max-height:29vh}
+dialog{border:1px solid #8fa5a0;border-radius:.7em;color:var(--ink);background:var(--paper);padding:0;width:min(94vw,1560px);max-width:97vw;max-height:94vh;overflow:auto;box-shadow:0 15px 65px #0a252c38}
+dialog::backdrop{background:#122e3ad1}
+.modal-head{position:sticky;top:0;z-index:2;background:var(--paper);padding:.58em 1.05em;display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.27em}.modal-head button{font-size:.82em;white-space:nowrap}
+#panel-body{padding:.8em 1.15em 1em}
+.answer{font-size:1.27em;margin-top:.9em;color:#005957}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;margin:0;padding:0;list-style:none}
+.toc button{text-align:left;width:100%;height:100%;display:flex;align-items:baseline;gap:.6em;font-size:.86em}
+.toc .num{color:var(--teal);font-weight:bold;min-width:1.35em}.toc button[aria-current=true]{border-color:var(--teal);background:var(--wash)}
+.toc-foot{font-size:.76em;margin:.9em 0 0;color:var(--mute)}a{color:var(--teal)}
+.notes-text{max-width:78ch;margin:auto;font-size:.95em}.notes-text p,.notes-text h3,.notes-text pre,.notes-text table{margin:.65em 0}.notes-text h3{font-size:1.05em;color:var(--teal)}.notes-text pre{font-size:.92em}
+.notes-text img{display:block;max-width:100%;height:auto;margin:auto}
+.notes-time,.toc-time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.81em}
+.toc-time{margin-left:auto;white-space:nowrap}
+.notes-text .notes-time{margin:0 0 .65em}
+.copy-code{font-size:.77em}
+#activity-open,#work-open{justify-self:start;margin-top:.17em;font-size:.82em}
+.activity-bars{display:grid;gap:.45em;margin:.55em 0}
+.activity-bars div{display:grid;grid-template-columns:8.7em minmax(3em,19em) minmax(3em,auto);align-items:center;gap:.5em}
+.activity-bars meter{width:100%;height:1.15em;accent-color:var(--teal)}
+.activity-grids{display:flex;flex-wrap:wrap;justify-content:center;gap:.65em 1.4em}
+.activity-grid{width:auto}
+.activity-grid figcaption{font-size:.82em;margin-bottom:.3em}
+.activity-grid>div{display:grid;grid-template-columns:repeat(3,1.55em);gap:.12em}
+.activity-grid span{background:#e5eee9;padding:.16em .08em;font-variant-numeric:tabular-nums}
+.pixel-grid span{background:#283e4a;color:#fff}
+.pixel-grid .lit{background:#fff8db;color:#172f3d;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:560px){.activity-bars div{grid-template-columns:minmax(5em,8em) minmax(2.5em,1fr) auto}}
+
+
+
+.experiment-question{font-size:1.1em;font-weight:650;color:#0b5053}.experiment-conditions,.experiment-note{color:var(--mute)}
+.experiment-conditions{margin:.38em 0;font-size:.9em}
+.experiment-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65em;margin:.65em 0;padding:.58em .7em;background:var(--wash);border-radius:.35em;font-size:.91em}
+.experiment-controls label{display:flex;gap:.42em;align-items:center;flex-wrap:wrap;font-weight:600}.experiment-controls input{width:13em}
+.experiment-result{font-size:.96em}.experiment-result p{margin:.37em 0}.experiment-result strong{color:#005c59}
+.experiment-result table{width:100%}.experiment-result th,.experiment-result td{padding:.25em .52em}
+.augmentation .experiment-controls{justify-content:center;margin:.35em 0 .55em}
+.augmentation img{max-height:23vh;image-rendering:pixelated}
+@media(max-height:780px) and (min-width:900px){#stage{padding-top:.65em;padding-bottom:.65em}h1{margin-bottom:.38em}.prompt{margin-top:.68em}.toolbar,footer{padding-top:.42em;padding-bottom:.42em}}
+@media(max-width:850px){body{font-size:18px}.toolbar,footer{padding:.48em 3vw;flex-wrap:wrap}.tools{gap:.12em}.tools button{padding:.3em}#stage{padding:1em 4vw}.toc{grid-template-columns:1fr}h1{font-size:32px}.visual-pair{display:flex;flex-direction:column}.visual-pair figure{order:1}.modal-head{gap:.4em}#panel-body{padding:.75em}th,td{padding:.32em .4em}.experiment-controls{gap:.4em}.experiment-controls label{gap:.25em}}
+@media(max-width:560px){.toolbar{gap:.25em}.tools{flex-wrap:wrap}footer{position:static}.pager,.actions{gap:.25em}.experiment-result table{font-size:.86em;overflow-wrap:anywhere}.experiment-result th,.experiment-result td{padding:.23em}.experiment-controls label{display:block}}
+
+.step-cards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.45em}
+.step-card{grid-row:1;align-content:center;padding:.5em .68em;background:var(--wash);border-left:3px solid #17827b}
+.step-cards:not(.office-steps) .step-card{grid-column:1;min-height:4.7em}
+.step-cards:not(.office-steps) .step-card[hidden]{display:block;visibility:hidden}
+.step-card .step-title{color:#005957;font-weight:700;margin-bottom:.12em}
+.step-card p:only-child{font-size:inherit}
+.evidence :not(pre) > code{font:inherit}
+.step-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5em;margin-top:.35em;font-size:.73em}
+.step-number{min-width:6.2em;text-align:center;color:var(--mute)}
+.notes-text blockquote{margin:.8em 0;padding:.1em .66em;border-left:4px solid #14786e;background:#e6f0ec}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="tools">
+    <button id="contents" aria-haspopup="dialog">Содержание</button>
+    <button id="notes" aria-haspopup="dialog">Пояснения</button>
+    <button id="fullscreen">Во весь экран</button>
+  </div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<footer>
+  <div class="pager"><button id="prev" aria-label="Предыдущий слайд">← Назад</button>
+    <span id="counter" aria-live="polite"></span><button id="next" aria-label="Следующий слайд">Далее →</button></div>
+  <div class="actions"><button id="reveal" aria-haspopup="dialog">Сверить ответ</button>
+  <button id="lab-open" class="primary" aria-haspopup="dialog">К опыту</button></div>
+</footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="modal-head"><h2 id="panel-title"></h2>
+  <button id="close" autofocus>К слайду <span aria-hidden="true">×</span></button></div>
+  <div id="panel-body"></div></dialog>
+<script id="lecture-data" type="application/json">{"module":3,"title":"Как выбрать модель для следующего периода?","catalog":"../../index.html","experiment":{"slide":16,"title":"Граница между обучением и проверкой","notes":"Проведём черту после 1 июня. В обучении А и Б. На следующий день увидим снова А, а В появится впервые. Если на том же журнале сделать следующий прогон, к которому 2 июня уже прошло, как изменится статус В?\n\nПри проверке 3 июня В уже знаком по вчерашней строке. Г появляется впервые. Назовите для каждого вывода пару «дата и ключ». Затем объясните, какую строку вы бы взяли, если обещали заказчику проверку на незнакомых устройствах."},"slides":[{"title":"Что означает улучшить модель","screen":"\u003carticle aria-label=\"Слайд 1\">\u003ch1>Что означает улучшить модель\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Для новых часов проката сравним медиану, линейную регрессию, дерево и случайный лес.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему самой маленькой ошибки на знакомых часах недостаточно для выбора модели?\u003c/p>\u003c/div>\u003c/article>","question":"Почему самой маленькой ошибки на знакомых часах недостаточно для выбора модели?","answer":"Более гибкая модель может запомнить особенности этих часов. Сравнивать кандидатов нужно на одних и тех же более поздних периодах.","notes":"\u003cp class=\"slide-reference\">Слайд 1 из 18\u003c/p>\u003cp>Вспомните вечерние промахи. Линейный прогноз складывает вклады признаков и может упустить сочетание условий. Предположим, мы начали спрашивать «рабочий день?» и получили два разных правила для часа. Как проверить, заслуживает ли более гибкий способ доверия?\u003c/p>\n\u003cp>Возьмём и постоянный прогноз медианы. Тогда у сравнения будет две ступени. Сначала выясним, помогает ли в принципе календарь. Затем посмотрим, даёт ли дерево с теми же сведениями преимущество перед линейной моделью. Для каждого ответа нужны одни и те же более поздние часы.\u003c/p>\n\u003cp>В прошлый раз мы знали, как измерить промах в арендах за час. Сегодня та же ошибка используется на разных этапах. Чтобы понять число, спросим, на каких часах оно посчитано и успела ли модель использовать эти часы.\u003c/p>\n\u003cp>Для новых часов проката сравним медиану, линейную регрессию, дерево и случайный лес.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему самой маленькой ошибки на знакомых часах недостаточно для выбора модели?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Более гибкая модель может запомнить особенности этих часов. Сравнивать кандидатов нужно на одних и тех же более поздних периодах.\u003c/p>\n\u003cp>На большом журнале трудно увидеть, почему дерево решило разделить случаи именно так. Сделаем маленький набор, пройдём первую развилку и посмотрим, какие числа оказались по её сторонам.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":0,"end":4},{"title":"Как дерево выбирает разбиение","screen":"\u003carticle aria-label=\"Слайд 2\">\u003ch1>Как дерево выбирает разбиение\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Признак x\u003c/th>\u003cth scope=\"col\">0\u003c/th>\u003cth scope=\"col\">1\u003c/th>\u003cth scope=\"col\">2\u003c/th>\u003cth scope=\"col\">3\u003c/th>\u003cth scope=\"col\">4\u003c/th>\u003cth scope=\"col\">5\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Ответ y\u003c/td>\u003ctd>2\u003c/td>\u003ctd>3\u003c/td>\u003ctd>2\u003c/td>\u003ctd>8\u003c/td>\u003ctd>9\u003c/td>\u003ctd>8\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Условное дерево делит точки по правилу x ≤ 2,5. В каждом листе прогноз равен среднему ответу.\u003c/p>\u003cdiv class=\"lesson-steps\">\u003cdiv class=\"step-cards\" aria-live=\"polite\">\u003cdiv class=\"step-card\">\u003cp class=\"step-title\">1. Без деления\u003c/p>\u003cp>Средний ответ 5⅓. Сумма квадратов отклонений 55,33.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">2. Порог 1,5\u003c/p>\u003cp>Средние 2,50 и 6,75. Сумма квадратов в листьях 31,25.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">3. Порог 2,5\u003c/p>\u003cp>Средние 2⅓ и 8⅓. Сумма квадратов в листьях 1,33.\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"step-controls\">\u003cbutton type=\"button\" class=\"step-prev\" disabled>← Предыдущий этап\u003c/button>\u003cspan class=\"step-number\">Этап 1 из 3\u003c/span>\u003cbutton type=\"button\" class=\"step-next\">Следующий этап →\u003c/button>\u003c/div>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что скажут левый и правый листья?\u003c/p>\u003c/div>\u003c/article>","question":"Что скажут левый и правый листья?","answer":"Средние равны 2,33 и 8,33. Сумма квадратов отклонений от прогнозов уменьшилась с 55,33 до 1,33.","notes":"\u003cp class=\"slide-reference\">Слайд 2 из 18\u003c/p>\u003cp>После третьего значения ответы заметно растут. Первый узел выбирает такой вопрос о x, чтобы по обе стороны получились ответы, близкие друг к другу. Сначала найдём одну константу для всех строк, затем сравним два возможных разбиения.\u003c/p>\n\u003cp>Развилка дерева делит наблюдения по вопросу о значении признака. В условном первом узле сравните порог 2,5 с порогом 1,5. При пороге 2,5 листья содержат три низких и три высоких ответа. При пороге 1,5 в правом листе остаётся ответ 2 рядом с 8, 9 и 8. Среднее правого листа 6,75, а сумма квадратов в двух листьях 31,25. На этом примере видно, почему выбран порог 2,5.\u003c/p>\n\u003cp>Новый объект проходит от корня к одному листу. Если x = 2,5, условие «меньше или равно» ведёт в левый лист и даёт прогноз 2⅓. Вычисляйте остатки от точных средних и округляйте результат в конце.\u003c/p>\n\u003cp>Сумма квадратов считается по всем шести точкам. Сначала от факта точка за точкой вычитаем среднее её листа. При пороге 2,5 обе тройки дают по 2/3, вместе 4/3. Эти числа сравниваем с общей суммой по тому же набору.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Признак x\u003c/th>\n  \u003cth>0\u003c/th>\n  \u003cth>1\u003c/th>\n  \u003cth>2\u003c/th>\n  \u003cth>3\u003c/th>\n  \u003cth>4\u003c/th>\n  \u003cth>5\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Ответ y\u003c/td>\n  \u003ctd>2\u003c/td>\n  \u003ctd>3\u003c/td>\n  \u003ctd>2\u003c/td>\n  \u003ctd>8\u003c/td>\n  \u003ctd>9\u003c/td>\n  \u003ctd>8\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Условное дерево делит точки по правилу x ≤ 2,5. В каждом листе прогноз равен среднему ответу.\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Без деления.\u003c/strong> Средний ответ 5⅓. Сумма квадратов отклонений 55,33.\u003c/li>\n\u003cli>\u003cstrong>Порог 1,5.\u003c/strong> Средние 2,50 и 6,75. Сумма квадратов в листьях 31,25.\u003c/li>\n\u003cli>\u003cstrong>Порог 2,5.\u003c/strong> Средние 2⅓ и 8⅓. Сумма квадратов в листьях 1,33.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что скажут левый и правый листья?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Средние равны 2,33 и 8,33. Сумма квадратов отклонений от прогнозов уменьшилась с 55,33 до 1,33.\u003c/p>\n\u003cp>Мы получили вполне конкретное правило для значения x, которого ещё не было в таблице. Если дать дереву следующий вопрос в каждом листе, ответы могут стать ещё ближе к старым данным. Интересно, поможет ли это на будущих строках.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":4,"end":10},{"title":"Ошибки обучения и проверки","screen":"\u003carticle aria-label=\"Слайд 3\">\u003ch1>Ошибки обучения и проверки\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Глубина\u003c/th>\u003cth scope=\"col\">Ошибка на обучении\u003c/th>\u003cth scope=\"col\">Ошибка на внутренней проверке\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>2\u003c/td>\u003ctd>79,0\u003c/td>\u003ctd>120,9\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Без ограничения\u003c/td>\u003ctd>26,4\u003c/td>\u003ctd>70,3\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>В таблице приведена средняя абсолютная ошибка в арендах.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Можно ли по этим двум строкам утверждать, что самое глубокое дерево переобучилось сильнее всех?\u003c/p>\u003c/div>\u003c/article>","question":"Можно ли по этим двум строкам утверждать, что самое глубокое дерево переобучилось сильнее всех?","answer":"Разрыв есть у обоих вариантов. В этом опыте у глубокого дерева проверочная ошибка меньше. Вывод о качестве относится к проверенным периодам.","notes":"\u003cp class=\"slide-reference\">Слайд 3 из 18\u003c/p>\u003cp>Поставьте два столбца ошибок рядом и читайте сначала по вертикали. Что дало снятие ограничения глубины на обучении? Теперь сравните те же варианты на проверке. Только после этого имеет смысл обсуждать разницу между обучением и проверкой.\u003c/p>\n\u003cp>Разрыв между обучением и проверкой меняется с 41,9 до 43,9 аренды при снятии ограничения глубины. При этом проверочная ошибка снизилась с 120,9 до 70,3. При выборе важен столбец проверки на более поздних часах. Разница между обучением и проверкой показывает чувствительность к данным, но решение о качестве опирается на саму ошибку на новых строках.\u003c/p>\n\u003cp>Разрыв и сама проверочная ошибка отвечают на разные вопросы. У варианта без ограничения разрыв 43,9 аренды за час, а проверочная ошибка 70,3. В этом сравнении будущее представлено только использованными внутренними периодами.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Глубина\u003c/th>\n  \u003cth>Ошибка на обучении\u003c/th>\n  \u003cth>Ошибка на внутренней проверке\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>2\u003c/td>\n  \u003ctd>79,0\u003c/td>\n  \u003ctd>120,9\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Без ограничения\u003c/td>\n  \u003ctd>26,4\u003c/td>\n  \u003ctd>70,3\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>В таблице приведена средняя абсолютная ошибка в арендах.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Можно ли по этим двум строкам утверждать, что самое глубокое дерево переобучилось сильнее всех?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Разрыв есть у обоих вариантов. В этом опыте у глубокого дерева проверочная ошибка меньше. Вывод о качестве относится к проверенным периодам.\u003c/p>\n\u003cp>Глубокое дерево улучшило проверочный ответ в этих периодах. И всё же отдельные развилки чувствительны к тому, какие наблюдения попали в обучение. Попробуем разобраться, откуда берётся эта неустойчивость.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":10,"end":15},{"title":"Почему отдельное дерево неустойчиво","screen":"\u003carticle aria-label=\"Слайд 4\">\u003ch1>Почему отдельное дерево неустойчиво\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Одно наблюдение вблизи границы меняет среднее в листе. Другая обучающая выборка может изменить и саму границу.\u003c/p>\u003cp>При факте 10: ответы 7 и 13 → среднее 10. Ответы 7 и 9 → среднее 8.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему несколько деревьев иногда дают более устойчивый ответ, чем одно?\u003c/p>\u003c/div>\u003c/article>","question":"Почему несколько деревьев иногда дают более устойчивый ответ, чем одно?","answer":"При усреднении отклонения разных направлений частично компенсируются. Три одинаковых дерева дают ровно тот же прогноз, что и одно.","notes":"\u003cp class=\"slide-reference\">Слайд 4 из 18\u003c/p>\u003cp>Представьте один час прямо около границы между ветвями. Если в обучении рядом было ещё одно высокое наблюдение, подходящее место для границы могло сдвинуться. Из-за этого соседние часы получают другие ответы. Что произойдёт, если два дерева ошибутся в разные стороны?\u003c/p>\n\u003cp>В двух примерах на экране меняется только направление второго промаха. Для факта 10 ответы двух деревьев 7 и 13 дают точное среднее 10. Ответы 7 и 9 дают среднее 8, которое тоже ниже факта. Разные направления ошибок помогают при усреднении. Общая причина смещения, например пропуск нужного признака, может сохраниться у всего ансамбля.\u003c/p>\n\u003cp>Одно наблюдение вблизи границы меняет среднее в листе. Другая обучающая выборка может изменить и саму границу.\u003c/p>\n\u003cp>При факте 10: ответы 7 и 13 → среднее 10. Ответы 7 и 9 → среднее 8.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему несколько деревьев иногда дают более устойчивый ответ, чем одно?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> При усреднении отклонения разных направлений частично компенсируются. Три одинаковых дерева дают ровно тот же прогноз, что и одно.\u003c/p>\n\u003cp>Компенсация работает ровно настолько, насколько разнятся промахи. Теперь соберём из нескольких ответов один прогноз и посмотрим, что именно делает лес для одного нового x.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":15,"end":21},{"title":"Как случайный лес получает прогноз","screen":"\u003carticle aria-label=\"Слайд 5\">\u003ch1>Как случайный лес получает прогноз\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>for tree in forest.estimators_:\n    print(tree.predict([[4]])[0])\u003c/code>\u003c/pre>\u003cp>Три дерева условного леса дали 8,5, затем 8 и снова 8,5. В опыте с прокатом использовали 60 деревьев.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как получить прогноз всего леса для этой строки?\u003c/p>\u003c/div>\u003c/article>","question":"Как получить прогноз всего леса для этой строки?","answer":"Для регрессии берём среднее трёх ответов. Получаем 25 / 3 ≈ 8,33.","notes":"\u003cp class=\"slide-reference\">Слайд 5 из 18\u003c/p>\u003cp>У нас три обученных дерева и одна строка со значением 4. Прохождение каждого дерева полностью обычное: от развилок до листа. Различие в том, что у деревьев свои границы и свои средние. Получив три ответа, решаем, каким одним числом будет представлен весь ансамбль.\u003c/p>\n\u003cp>Условный лес состоит из трёх деревьев, обученных на выборках из шести строк. \u003ccode>forest.estimators_\u003c/code> содержит обученные деревья. На вход каждого передаём один объект с признаком 4 в двумерном виде \u003ccode>[[4]]\u003c/code>, затем берём единственное предсказанное число. Сумма трёх прогнозов 8,5, 8 и 8,5 равна 25. Среднее равно 25/3. Для значения \u003ccode>x = 4\u003c/code> отдельное дерево из раннего примера даёт 8⅓. Совпадение двух чисел в этом маленьком примере не гарантирует совпадение на других входах.\u003c/p>\n\u003cp>В примере лес обучает разные деревья на разных выборках одних и тех же исходных строк. У каждой выборки свой состав, поэтому могут измениться пороги и средние в листьях. \u003ccode>n_estimators\u003c/code> задаёт количество деревьев, \u003ccode>max_depth\u003c/code> ограничивает число развилок на пути, \u003ccode>random_state\u003c/code> помогает повторить данный расчёт. В опыте с прокатом использовано 60 деревьев.\u003c/p>\n\u003cp>Предсказываем один и тот же объект во всех трёх вызовах. В конце делим на число деревьев. Одно дерево с ответом 8,5 прибавляет именно 8,5 к числителю, а не голосует за класс.\u003c/p>\n\u003cpre>\u003ccode>for tree in forest.estimators_:\n    print(tree.predict([[4]])[0])\n\u003c/code>\u003c/pre>\n\u003cp>Три дерева условного леса дали 8,5, затем 8 и снова 8,5. В опыте с прокатом использовали 60 деревьев.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как получить прогноз всего леса для этой строки?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Для регрессии берём среднее трёх ответов. Получаем 25 / 3 ≈ 8,33.\u003c/p>\n\u003cp>Если просто повторить обучение на тех же строках и со всеми теми же выборами, деревья могут отвечать одинаково. Для леса нужен способ разумно варьировать их исходные условия. Посмотрим, что значит выбор с возвращением.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":21,"end":28},{"title":"Выборки строк и признаков","screen":"\u003carticle aria-label=\"Слайд 6\">\u003ch1>Выборки строк и признаков\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>При выборе с возвращением допустимы пропуски и повторы.\u003c/p>\u003cp>Номера 1, 2, 3, 4, 5, 6 → одна выборка дерева: 1, 2, 2, 4, 5, 5.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Перемешивает ли эта процедура прошлые и будущие часы?\u003c/p>\u003c/div>\u003c/article>","question":"Перемешивает ли эта процедура прошлые и будущие часы?","answer":"Случайную выборку берут внутри обучающей части. Проверочный период остаётся позже всех использованных при обучении часов.","notes":"\u003cp class=\"slide-reference\">Слайд 6 из 18\u003c/p>\u003cp>Представьте мешок с шестью карточками. Вытянули карточку, записали номер и вернули её обратно. Когда вытягиваем следующую, прежний номер всё ещё может попасться. На бумаге сразу видно, как из шести попыток получаются повторы.\u003c/p>\n\u003cp>Сравним выбранные номера с исходными. В выборке шесть мест, но разных индексов четыре. Строки 2 и 5 повторились, 3 и 6 отсутствуют. Бутстрэп означает выбор с возвращением. Для каждого дерева отбор начинается заново.\u003c/p>\n\u003cp>В задаче с несколькими признаками можно создавать различия и на каждой развилке. Параметр \u003ccode>max_features\u003c/code> в лабораторном лесе задаёт долю признаков, которые рассматриваются при поиске разбиения. У двух узлов могут быть разные кандидаты. В условном лесу с одним входом этот источник различий отсутствует. Все случайные выборки берутся внутри ранней части. Поздние часы оставляем для проверки.\u003c/p>\n\u003cp>После построения кандидатов возникает вопрос о смещении отбора: лучший результат среди нескольких попыток чувствителен к составу проверочных данных.\u003c/p>\n\u003cp>При выборе с возвращением допустимы пропуски и повторы.\u003c/p>\n\u003cp>Номера 1, 2, 3, 4, 5, 6 → одна выборка дерева: 1, 2, 2, 4, 5, 5.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Перемешивает ли эта процедура прошлые и будущие часы?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Случайную выборку берут внутри обучающей части. Проверочный период остаётся позже всех использованных при обучении часов.\u003c/p>\n\u003cp>Мы можем сделать много деревьев и много вариантов настроек. Выбор победителя из множества попыток тоже влияет на итог. Даже если все варианты на длинной дистанции одинаково полезны, у одного числа случайно окажутся благоприятнее.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":28,"end":33},{"title":"Почему победитель поиска выглядит слишком хорошо","screen":"\u003carticle aria-label=\"Слайд 7\">\u003ch1>Почему победитель поиска выглядит слишком хорошо\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Условие: три кандидата в среднем одинаково полезны. В одном проверочном периоде получены ошибки 92, 98 и 105.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">После выбора минимального значения можно ли обещать ошибку 92 на новом периоде?\u003c/p>\u003c/div>\u003c/article>","question":"После выбора минимального значения можно ли обещать ошибку 92 на новом периоде?","answer":"Этот минимум участвовал в отборе. Нужна отдельная проверка зафиксированного кандидата на ещё одном периоде.","notes":"\u003cp class=\"slide-reference\">Слайд 7 из 18\u003c/p>\u003cp>От предложенного ряда 92, 98 и 105 рука сама тянется к 92. На проверочном отрезке это естественный выбор. Но представьте следующий месяц, в котором клиенты пришли в другие часы. Нужно ли новому отчёту точно воспроизвести 92? Обсудим, где мы использовали эту величину.\u003c/p>\n\u003cp>По условию у трёх моделей одинаковая средняя будущая ошибка. На конкретном отрезке результат каждой может отклониться от привычного. Если берём наименьшее из этих измерений, у победителя могло оказаться более удачное отклонение. Отсюда возникает смещение отбора.\u003c/p>\n\u003cp>Внутреннюю проверку используем, чтобы выбрать конфигурацию. После выбора заново обучаем её по установленной процедуре и измеряем ошибку на более поздних строках, которые не участвовали в этом решении. Перебор вариантов сам по себе даёт основание для выбора. Для проверки преимущества нужен отдельный опыт.\u003c/p>\n\u003cp>У ошибки 92 две роли: число измерено на одном отрезке и повлияло на то, кого мы выбрали. Для следующего измерения состав кандидата уже фиксирован.\u003c/p>\n\u003cp>Условие: три кандидата в среднем одинаково полезны. В одном проверочном периоде получены ошибки 92, 98 и 105.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> После выбора минимального значения можно ли обещать ошибку 92 на новом периоде?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Этот минимум участвовал в отборе. Нужна отдельная проверка зафиксированного кандидата на ещё одном периоде.\u003c/p>\n\u003cp>Чтобы увидеть, насколько вывод зависит от одного отрезка, попробуем несколько следующих периодов по очереди. Нарисуем календарь так, чтобы проверка всегда шла после того прошлого, на котором учились.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":33,"end":39},{"title":"Внутренняя временная проверка","screen":"\u003carticle aria-label=\"Слайд 8\">\u003ch1>Внутренняя временная проверка\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>cv = TimeSeriesSplit(n_splits=4)\nscores = cross_validate(pipeline, X_train, y_train, cv=cv,\n                        scoring=&quot;neg_mean_absolute_error&quot;)\nmae = -scores[&quot;test_score&quot;]\u003c/code>\u003c/pre>\u003cp>Условный календарь: Ян → Фев · Ян–Фев → Мар · Ян–Мар → Апр · Ян–Апр → Май.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Где находится проверочный блок относительно строк, на которых обучали этот вариант?\u003c/p>\u003c/div>\u003c/article>","question":"Где находится проверочный блок относительно строк, на которых обучали этот вариант?","answer":"Каждый раз блок лежит позже обучающих строк. Окно обучения расширяется. При пропусках одинаковое число записей может занять разные календарные интервалы.","notes":"\u003cp class=\"slide-reference\">Слайд 8 из 18\u003c/p>\u003cp>На экране пять месяцев в календарном порядке. Для первого прогона положите январь в обучение, февраль в проверку. После проверки февраль становится прошлым. Передвиньте границу на месяц. Уже два месяца доступны для обучения, а март можно проверить по известным позже часам.\u003c/p>\n\u003cp>Повторяем этот сдвиг до мая. Всего получатся четыре проверки. Поэтому такое окно обучения называют расширяющимся. Для каждого отрезка кандидаты получают одинаковые часы проверки, а весь конвейер учится только на соответствующем прошлом.\u003c/p>\n\u003cp>В коде \u003ccode>TimeSeriesSplit\u003c/code> разрезает уже упорядоченные строки. Чтобы получить именно календарные месяцы из примера, нужно проверить реальные границы или задать их по датам. При пропусках одинаковое число строк может покрывать разные сроки.\u003c/p>\n\u003cp>При чтении кода достаточно одного правила. \u003ccode>neg_mean_absolute_error\u003c/code> возвращает ошибку со знаком минус, поэтому −40 лучше −50. Последняя строка возвращает привычный знак. Ключ \u003ccode>test_score\u003c/code> здесь содержит оценки внутренних блоков.\u003c/p>\n\u003cpre>\u003ccode>cv = TimeSeriesSplit(n_splits=4)\nscores = cross_validate(pipeline, X_train, y_train, cv=cv,\n                        scoring=&quot;neg_mean_absolute_error&quot;)\nmae = -scores[&quot;test_score&quot;]\n\u003c/code>\u003c/pre>\n\u003cp>Условный календарь: Ян → Фев · Ян–Фев → Мар · Ян–Мар → Апр · Ян–Апр → Май.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Где находится проверочный блок относительно строк, на которых обучали этот вариант?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Каждый раз блок лежит позже обучающих строк. Окно обучения расширяется. При пропусках одинаковое число записей может занять разные календарные интервалы.\u003c/p>\n\u003cp>После перерыва посмотрим, что происходит, если преобразователь посчитал своё среднее по всем месяцам. Для этого хватит трёх чисел.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":39,"end":47},{"title":"Перерыв","screen":"\u003carticle aria-label=\"Слайд 9\">\u003ch1>Перерыв\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Возвращаемся через 10 минут.\u003c/p>\u003c/div>\u003c/article>","question":"Что понадобится после перерыва?","answer":"Календарная граница и перечень операций, которые учатся на данных.","notes":"\u003cp class=\"slide-reference\">Слайд 9 из 18\u003c/p>\u003cp>Увидимся через десять минут. После паузы на примере из трёх чисел проверим, какие из них уже вправе использовать преобразователь.\u003c/p>\n\u003cp>Возвращаемся через 10 минут.\u003c/p>\n\u003cp>Применим это правило к преобразованию признаков и проверим время готовности ответа.\u003c/p>\n","kind":"break","activity":false,"work":"","start":47,"end":57},{"title":"У каждого периода своя предобработка","screen":"\u003carticle aria-label=\"Слайд 10\">\u003ch1>У каждого периода своя предобработка\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Прошлое: 2 и 4. Поздний блок: 10. Сравниваем x − среднее при x = 4.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что узнает преобразователь, если обучить его один раз по всем четырём периодам?\u003c/p>\u003c/div>\u003c/article>","question":"Что узнает преобразователь, если обучить его один раз по всем четырём периодам?","answer":"Средние, масштабы и словари воберут сведения из будущих блоков. Новый экземпляр конвейера в каждом разбиении учится только на прошлом.","notes":"\u003cp class=\"slide-reference\">Слайд 10 из 18\u003c/p>\u003cp>У нас два числа из прошлого и одно из будущего. Сначала найдём среднее в прошлом, а затем представим, что будущая строка по ошибке попала в ту же таблицу. Как изменится обработка старого значения 4 ещё до единого прогноза?\u003c/p>\n\u003cp>В нашем условном примере два ранних значения 2 и 4, а в следующем блоке 10. Среднее обучения равно 3. Если взять сразу все три числа, среднее станет 16/3 ≈ 5,33. Прежняя строка со значением 4 меняет положение относительно среднего ещё до предсказания. В \u003ccode>clone(pipeline)\u003c/code> получают новый конвейер с прежними настройками, а \u003ccode>fit\u003c/code> рассчитывает новые параметры только на \u003ccode>past\u003c/code>. \u003ccode>predict\u003c/code> обрабатывает поздние строки уже найденными правилами.\u003c/p>\n\u003cp>Даже при простом центрировании (вычитании среднего) строка 4 даёт сначала 4 − 3 = 1, а затем 4 − 16/3 = −4/3. Следовательно, предобработка уже зависит от поздней строки.\u003c/p>\n\u003cp>Прошлое: 2 и 4. Поздний блок: 10. Сравниваем x − среднее при x = 4.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что узнает преобразователь, если обучить его один раз по всем четырём периодам?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Средние, масштабы и словари воберут сведения из будущих блоков. Новый экземпляр конвейера в каждом разбиении учится только на прошлом.\u003c/p>\n\u003cp>Это причина заново обучать весь конвейер для каждой пары периодов. Перед поиском настроек проверим ещё одну границу. Все обучающие ответы должны успеть появиться к моменту настройки.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":57,"end":67},{"title":"Когда можно использовать обучающий ответ?","screen":"\u003carticle aria-label=\"Слайд 11\">\u003ch1>Когда можно использовать обучающий ответ?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Запись\u003c/th>\u003cth scope=\"col\">Время прогноза\u003c/th>\u003cth scope=\"col\">Ответ окончательно известен\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>А\u003c/td>\u003ctd>06:00\u003c/td>\u003ctd>07:10\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Б\u003c/td>\u003ctd>07:00\u003c/td>\u003ctd>08:10\u003c/td>\u003c/tr>\u003ctr>\u003ctd>В\u003c/td>\u003ctd>08:00\u003c/td>\u003ctd>09:10\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>В 08:00 обучим модель и выпустим прогноз. В обучении нужны и признаки, и ответ.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какие строки допустимы для обучения в 08:00? Почему одной проверки времени прогноза недостаточно?\u003c/p>\u003c/div>\u003c/article>","question":"Какие строки допустимы для обучения в 08:00? Почему одной проверки времени прогноза недостаточно?","answer":"Допустима А. Строка Б относится к прошлому, но её ответ появится только в 08:10. В относится к моменту проверки, а её ответ появится в 09:10.","notes":"\u003cp class=\"slide-reference\">Слайд 11 из 18\u003c/p>\u003cp>Есть два неравенства: время прогноза строки строго раньше 08:00, время готовности результата не позже 08:00. Этот мысленный тест отделяет полезную историю от ответа, который мы могли узнать позднее. Он нужен особенно тогда, когда цель относится к следующему часу или приходит с задержкой.\u003c/p>\n\u003cp>Для журнала с регулярной частотой можно оставлять зазор между обучающей и проверочной частями. Параметр \u003ccode>gap\u003c/code> у \u003ccode>TimeSeriesSplit\u003c/code> задаёт число наблюдений, исключённых с конца обучения. При нерегулярных интервалах одно наблюдение означает разную длительность. Тогда проверьте реальные отметки времени готовности и сформируйте интервалы по календарю.\u003c/p>\n\u003cp>В соседнем опыте отчёт Б готов ровно в 08:00. При принятом включении границы он допустим. Если обучение технически запускается раньше выпуска, запишите именно фактическое время отсечения обучающих данных. Время, указанное на выдаче прогноза, само по себе этого не гарантирует.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Запись\u003c/th>\n  \u003cth>Время прогноза\u003c/th>\n  \u003cth>Ответ окончательно известен\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>А\u003c/td>\n  \u003ctd>06:00\u003c/td>\n  \u003ctd>07:10\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Б\u003c/td>\n  \u003ctd>07:00\u003c/td>\n  \u003ctd>08:10\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>В\u003c/td>\n  \u003ctd>08:00\u003c/td>\n  \u003ctd>09:10\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>В 08:00 обучим модель и выпустим прогноз. В обучении нужны и признаки, и ответ.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какие строки допустимы для обучения в 08:00? Почему одной проверки времени прогноза недостаточно?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Допустима А. Строка Б относится к прошлому, но её ответ появится только в 08:10. В относится к моменту проверки, а её ответ появится в 09:10.\u003c/p>\n\u003cp>Теперь можем ограничить поиск настроек. У каждого кандидата будут те же обучающие строки и тот же последующий период.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":67,"end":74},{"title":"Ограниченный поиск настроек","screen":"\u003carticle aria-label=\"Слайд 12\">\u003ch1>Ограниченный поиск настроек\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Настройка дерева\u003c/th>\u003cth scope=\"col\">Допустимые значения\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Максимальная глубина\u003c/td>\u003ctd>4, 6, 8, 10, 12\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Минимум объектов в листе\u003c/td>\u003ctd>5, 20, 50\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Сколько конфигураций нужно сравнить на четырёх общих разбиениях?\u003c/p>\u003c/div>\u003c/article>","question":"Сколько конфигураций нужно сравнить на четырёх общих разбиениях?","answer":"Пять глубин и три размера листа дают 15 конфигураций и 60 оценок по разбиениям. Внешнюю часть оставляем для выбранного решения.","notes":"\u003cp class=\"slide-reference\">Слайд 12 из 18\u003c/p>\u003cp>В выписанной решётке второй столбец называет варианты, которые разработчик выбирает заранее. Представьте одну строку таблицы экспериментов: глубина, минимальный лист и четыре ошибки. По одной особенно удачной ошибке было бы легко выбрать случайного победителя. Поэтому расчёт относится ко всем четырём общим разбиениям.\u003c/p>\n\u003cp>Глубина и минимальный размер листа задаются до обучения конкретного дерева. Пороги узлов и ответы листьев дерево получает из данных. Одна конфигурация, например глубина 8 и минимум 20 объектов, даёт четыре ошибки на четырёх проверках. По их среднему сравниваем её с остальными. В курсе комбинации перебирает явный цикл, чтобы было видно, когда создаётся новый конвейер и какие строки он получает.\u003c/p>\n\u003cp>Число 60 относится к внутреннему перебору именно дерева. Оно равно 15 конфигурациям по 4 оценки. Если включить другие модели или финальное переобучение, на них нужны отдельные прогоны.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Настройка дерева\u003c/th>\n  \u003cth>Допустимые значения\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Максимальная глубина\u003c/td>\n  \u003ctd>4, 6, 8, 10, 12\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Минимум объектов в листе\u003c/td>\n  \u003ctd>5, 20, 50\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Сколько конфигураций нужно сравнить на четырёх общих разбиениях?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Пять глубин и три размера листа дают 15 конфигураций и 60 оценок по разбиениям. Внешнюю часть оставляем для выбранного решения.\u003c/p>\n\u003cp>Пора открыть результаты. Мы увидим сразу несколько уровней проверки и несколько вариантов дерева. Сначала прочитаем, кто выиграл по заранее согласованному правилу, затем разберём, что произошло после выбора.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":74,"end":81},{"title":"Результаты сравнения моделей","screen":"\u003carticle aria-label=\"Слайд 13\">\u003ch1>Результаты сравнения моделей\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Модель\u003c/th>\u003cth scope=\"col\">Средняя внутренняя ошибка, аренд\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Медиана обучения\u003c/td>\u003ctd>128,9\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Линейная регрессия\u003c/td>\u003ctd>83,8\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Дерево с базовой настройкой\u003c/td>\u003ctd>95,2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Лучшее дерево из перебора\u003c/td>\u003ctd>80,5\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Случайный лес\u003c/td>\u003ctd>73,7\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Лес после выбора: май–август 2012, MAE 83,2. Сентябрь–декабрь 2012, MAE 94,2.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какой вариант передаём на внешнюю проверку? Как меняется оценка на следующих периодах?\u003c/p>\u003c/div>\u003c/article>","question":"Какой вариант передаём на внешнюю проверку? Как меняется оценка на следующих периодах?","answer":"По заданному правилу выбран лес. Его фактическая ошибка на внешней проверочной части составила 83,2, на закрытой итоговой части 94,2.","notes":"\u003cp class=\"slide-reference\">Слайд 13 из 18\u003c/p>\u003cp>Внутреннее число леса стоит в таблице рядом с медианой и линейной моделью. Им пользовались, пока выбирали. Следующие числа леса получены позже. Прочитав их в порядке времени, можно объяснить, почему в одном отчёте живут разные оценки качества.\u003c/p>\n\u003cp>В таблице показано базовое дерево с заранее заданной глубиной 8 и минимумом 20 объектов в листе. У лучшего дерева из отдельной решётки глубина 12, минимум 5 объектов и внутренняя MAE около 80,5. Лес выиграл и у этого варианта с MAE около 73,7. При равенстве средних в протоколе учитывается меньший разброс ошибки по блокам. Затем срабатывает правило по имени конфигурации.\u003c/p>\n\u003cp>Прочитаем три числа леса по порядку. Внутреннее получено на четырёх блоках ранней части и служило для выбора. Для внешней части модель обучили на всём раннем периоде. Для закрытого итога переобучили ту же конфигурацию на ранней и внешней частях вместе, а проверили на новых 2888 часах. Рост ошибки с 83,2 до 94,2 не даёт по этим двум числам установить причину.\u003c/p>\n\u003cp>Среди внутренних оценок наименьшая у леса, 73,7. Лучшее дерево из перебора достигло 80,5. На майских–августовских часах оценили зафиксированный лес. Для сентября–декабря ещё раз обучили ту же конфигурацию на всех доступных данных до сентября. Обе отложенные оценки относятся к своим периодам. Их не использовали для выбора настройки.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Модель\u003c/th>\n  \u003cth>Средняя внутренняя ошибка, аренд\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Медиана обучения\u003c/td>\n  \u003ctd>128,9\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Линейная регрессия\u003c/td>\n  \u003ctd>83,8\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Дерево с базовой настройкой\u003c/td>\n  \u003ctd>95,2\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Лучшее дерево из перебора\u003c/td>\n  \u003ctd>80,5\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Случайный лес\u003c/td>\n  \u003ctd>73,7\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Лес после выбора: май–август 2012, MAE 83,2. Сентябрь–декабрь 2012, MAE 94,2.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какой вариант передаём на внешнюю проверку? Как меняется оценка на следующих периодах?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> По заданному правилу выбран лес. Его фактическая ошибка на внешней проверочной части составила 83,2, на закрытой итоговой части 94,2.\u003c/p>\n\u003cp>Посмотрим, что именно было усреднено в таблице сравнения. Затем добавим к времени ещё одно условие, знакомый или новый прибор.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":81,"end":88},{"title":"Какое среднее отвечает на ваш вопрос?","screen":"\u003carticle aria-label=\"Слайд 14\">\u003ch1>Какое среднее отвечает на ваш вопрос?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Проверочный период\u003c/th>\u003cth scope=\"col\">Часов\u003c/th>\u003cth scope=\"col\">MAE дерева, аренд\u003c/th>\u003cth scope=\"col\">MAE леса, аренд\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Первый\u003c/td>\u003ctd>4\u003c/td>\u003ctd>1\u003c/td>\u003ctd>3\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Второй\u003c/td>\u003ctd>16\u003c/td>\u003ctd>4\u003c/td>\u003ctd>3\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cbutton id=\"activity-open\" class=\"primary\" aria-haspopup=\"dialog\">Открыть опыт на этом слайде\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какой кандидат лучше для типичного периода? А для типичного часа из всех 20?\u003c/p>\u003c/div>\u003c/article>","question":"Какой кандидат лучше для типичного периода? А для типичного часа из всех 20?","answer":"Если периоды равноправны, дерево даёт 2,5 против 3. Если каждый час равноправен, у дерева (4 × 1 + 16 × 4)/20 = 3,4, а у леса 3.","notes":"\u003cp class=\"slide-reference\">Слайд 14 из 18\u003c/p>\u003cp>Посмотрите на две записи о средней ошибке. По первой получается, что средний абсолютный промах дерева был 1 аренда за час. Но это наблюдение относится только к четырём часам. По второй он равен 4 на шестнадцати часах. Короткому отрезку легко дать вес половины, если сразу усреднить две строки.\u003c/p>\n\u003cp>Сначала определяем, чему даём одинаковый вес, и только потом выбираем победителя. При равном весе периодов средняя ошибка дерева составляет (1 + 4)/2 = 2,5. Если склеиваем отдельные часы, четыре часа дают суммарный модуль 4, шестнадцать дают 64. Нужна сумма 68, делённая на 20. Такие два результата могут отвечать на разные планы: отчёт по типичной неделе и учёт стоимости каждой обслуженной операции.\u003c/p>\n\u003cp>При одинаковом числе часов в каждом периоде оба способа совпадут. Если часть строк потеряна, отдельно решите, нужен ли вес фактически имеющихся наблюдений или оценка равных календарных интервалов. Не восполняйте потерянный факт догадкой ради красивого календаря.\u003c/p>\n\u003cp>Для переноса уменьшим второй период до четырёх часов и сохраним четыре значения MAE. В обоих случаях дерево снова получит 2,5, лес 3.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Проверочный период\u003c/th>\n  \u003cth>Часов\u003c/th>\n  \u003cth>MAE дерева, аренд\u003c/th>\n  \u003cth>MAE леса, аренд\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Первый\u003c/td>\n  \u003ctd>4\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>3\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Второй\u003c/td>\n  \u003ctd>16\u003c/td>\n  \u003ctd>4\u003c/td>\n  \u003ctd>3\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какой кандидат лучше для типичного периода? А для типичного часа из всех 20?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Если периоды равноправны, дерево даёт 2,5 против 3. Если каждый час равноправен, у дерева (4 × 1 + 16 × 4)/20 = 3,4, а у леса 3.\u003c/p>\n\u003cp>Для журнала приборов нужно определить не только веса периодов. Проверьте, о каком приборе рассказала каждая строка.\u003c/p>\n","kind":"practice","activity":true,"work":"","start":88,"end":96},{"title":"Почему удаления идентификатора мало","screen":"\u003carticle aria-label=\"Слайд 15\">\u003ch1>Почему удаления идентификатора мало\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>У прибора несколько строк. Номер прибора убрали из признаков, но устойчивая комбинация измерений всё ещё позволяет его узнать.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что проверит случайное разделение строк, если один прибор встретился по обе стороны?\u003c/p>\u003c/div>\u003c/article>","question":"Что проверит случайное разделение строк, если один прибор встретился по обе стороны?","answer":"Модель может распознать знакомый прибор по косвенным признакам. Для вопроса о новом приборе проверочные ключи должны отсутствовать в обучении.","notes":"\u003cp class=\"slide-reference\">Слайд 15 из 18\u003c/p>\u003cp>Два измерения одного прибора могут быть похожи даже после удаления его номера. Например, калибровка смещает несколько показателей одинаковым образом день за днём. При случайном перемешивании такое сходство понадобится модели для узнавания знакомого устройства. Проверка на новом приборе требует другого разбиения.\u003c/p>\n\u003cp>Слово «отпечаток» здесь означает искусственно заданную комбинацию признаков, похожую у повторных измерений одного прибора. Представьте, что у прибора устойчивое смещение на калибровке. Без служебного номера модель всё равно сможет использовать это смещение как подсказку. Для проверки на незнакомых устройствах считайте пересечение групп по ключу, отдельно сверяя календарную границу.\u003c/p>\n\u003cp>Приборный ключ в этой задаче используют для контроля разбиения. Если нам нужен вывод о незнакомом приборе, он помогает сделать так, чтобы проверочные приборы не повторяли обучающие.\u003c/p>\n\u003cp>У прибора несколько строк. Номер прибора убрали из признаков, но устойчивая комбинация измерений всё ещё позволяет его узнать.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что проверит случайное разделение строк, если один прибор встретился по обе стороны?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Модель может распознать знакомый прибор по косвенным признакам. Для вопроса о новом приборе проверочные ключи должны отсутствовать в обучении.\u003c/p>\n\u003cp>Мы уже умеем проводить черту по календарю. В опыте добавим вторую проверку. Прочитав строку после черты, один раз взглянем на дату и ещё раз на то, был ли известен ключ.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":96,"end":104},{"title":"Известный прибор или новый прибор?","screen":"\u003carticle aria-label=\"Слайд 16\">\u003ch1>Известный прибор или новый прибор?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">День измерения\u003c/th>\u003cth scope=\"col\">Приборы\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>1 июня\u003c/td>\u003ctd>А, Б\u003c/td>\u003c/tr>\u003ctr>\u003ctd>2 июня\u003c/td>\u003ctd>А, В\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3 июня\u003c/td>\u003ctd>В, Г\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Модель учится на измерениях за 1 июня. Какие строки следующего дня подойдут для проверки на знакомом и новом приборах?\u003c/p>\u003c/div>\u003c/article>","question":"Модель учится на измерениях за 1 июня. Какие строки следующего дня подойдут для проверки на знакомом и новом приборах?","answer":"2 июня А уже знаком, а В впервые появился в записи. При следующей границе 3 июня В уже знаком, Г новый.","notes":"\u003cp class=\"slide-reference\">Слайд 16 из 18\u003c/p>\u003cp>Начнём с самого короткого прошлого, только 1 июня. В строках 2 июня А уже был, В появился впервые. Теперь мысленно добавим к обучению 2 июня. Как изменится статус В в тот момент, когда мы посмотрим на 3 июня?\u003c/p>\n\u003cp>Сначала выберите более поздний день. Затем для каждой его строки спросите, встречался ли её ключ до границы. Один и тот же прибор В является новым при проверке 2 июня и знакомым при проверке 3 июня, если мы добавили 2 июня в обучение. Поэтому отмечайте при каждом разбиении и время, и ключ.\u003c/p>\n\u003cp>Какие строки стоит выбрать для заказчика с новым прибором Г? Ошибка на В 3 июня ответит на вопрос о будущем для знакомого прибора. Строка Г подходит к задаче переноса на незнакомое устройство. В учебной таблице мы выбираем строки. Для вычисления ошибки понадобится ещё измеренный ответ в каждой выбранной строке.\u003c/p>\n\u003cp>Условие «знакомый» относится к истории выбранного запуска. Если модель училась по разным периодам, то и множество знакомых ей ключей может различаться.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>День измерения\u003c/th>\n  \u003cth>Приборы\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>1 июня\u003c/td>\n  \u003ctd>А, Б\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>2 июня\u003c/td>\n  \u003ctd>А, В\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>3 июня\u003c/td>\n  \u003ctd>В, Г\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Модель учится на измерениях за 1 июня. Какие строки следующего дня подойдут для проверки на знакомом и новом приборах?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> 2 июня А уже знаком, а В впервые появился в записи. При следующей границе 3 июня В уже знаком, Г новый.\u003c/p>\n\u003ch3>Граница между обучением и проверкой\u003c/h3>\n\u003cp>Проведём черту после 1 июня. В обучении А и Б. На следующий день увидим снова А, а В появится впервые. Если на том же журнале сделать следующий прогон, к которому 2 июня уже прошло, как изменится статус В?\u003c/p>\n\u003cp>При проверке 3 июня В уже знаком по вчерашней строке. Г появляется впервые. Назовите для каждого вывода пару «дата и ключ». Затем объясните, какую строку вы бы взяли, если обещали заказчику проверку на незнакомых устройствах.\u003c/p>\n\u003cp>В результате у нас получилось по одной подходящей строке для двух разных проверок. Восстановим такой отбор на новом журнале и сформулируем простую проверку пересечения ключей.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":104,"end":115},{"title":"Совпал ли ключ устройства с обучением?","screen":"\u003carticle aria-label=\"Слайд 17\">\u003ch1>Совпал ли ключ устройства с обучением?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Наблюдение\u003c/th>\u003cth scope=\"col\">Прибор\u003c/th>\u003cth scope=\"col\">День\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Обучение\u003c/td>\u003ctd>А, Б\u003c/td>\u003ctd>1 июня\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Проверка\u003c/td>\u003ctd>Б, В, Г\u003c/td>\u003ctd>2 июня\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Для задачи «новый прибор» оставьте только строки с ключами, которых не было в обучении.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что останется в отчёте для нового прибора? Что изменится, если В встречался в ранней истории под тем же ключом?\u003c/p>\u003c/div>\u003c/article>","question":"Что останется в отчёте для нового прибора? Что изменится, если В встречался в ранней истории под тем же ключом?","answer":"Первоначально В и Г. Если В был в истории обучения, останется только Г. Строку Б можно использовать в отдельном отчёте про знакомые приборы.","notes":"\u003cp class=\"slide-reference\">Слайд 17 из 18\u003c/p>\u003cp>Ключ проверяется по истории той модели, которая даёт ответ. Если в раннем журнале есть равный ключ, одно лишь удаление столбца с идентификатором не делает прибор новым. Другие признаки могут всё равно отличать устройство, например устойчивый уровень сигнала.\u003c/p>\n\u003cp>Здесь две полезные проверки. Сначала сравниваем дни. Затем по множеству ранних ключей проверяем, встречалась ли буква поздней строки в обучении. Для отчёта о новых приборах пересечение применённых ключей с обучающими должно быть пустым.\u003c/p>\n\u003cp>Недостаточно сообщить, что найден один новый прибор. Если для него есть три часа и только в двух пришли результаты, для ошибки годны два часа. Назовите оба числа, прежде чем предъявлять среднюю. Это позволит заказчику определить, на каком объёме стоит вывод.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Наблюдение\u003c/th>\n  \u003cth>Прибор\u003c/th>\n  \u003cth>День\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Обучение\u003c/td>\n  \u003ctd>А, Б\u003c/td>\n  \u003ctd>1 июня\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Проверка\u003c/td>\n  \u003ctd>Б, В, Г\u003c/td>\n  \u003ctd>2 июня\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Для задачи «новый прибор» оставьте только строки с ключами, которых не было в обучении.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что останется в отчёте для нового прибора? Что изменится, если В встречался в ранней истории под тем же ключом?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Первоначально В и Г. Если В был в истории обучения, останется только Г. Строку Б можно использовать в отдельном отчёте про знакомые приборы.\u003c/p>\n\u003cp>Вернёмся к прогнозу по календарю. В проекте потренируемся заранее выбирать отрезки и оставлять поздние данные для одного выпуска.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":115,"end":120},{"title":"Микропроект. Выбрать модель для следующих часов","screen":"\u003carticle aria-label=\"Слайд 18\">\u003ch1>Микропроект. Выбрать модель для следующих часов\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Часы идут слева направо. Подберите кандидата на часах 8–11 и 12–15, каждый раз обучаясь только на предыдущих часах. Часы 16–19 отложены на итог.\u003c/p>\u003cp>Факты по четырёхчасовым блокам: [8, 12, 21, 18] · [15, 25, 19, 9] · [9, 13, 22, 18] · [16, 25, 18, 10] · [9, 14, 29, 21].\u003c/p>\u003cbutton id=\"work-open\" aria-haspopup=\"dialog\">Открыть задание и код\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую модель вы выбрали и как изменится её итоговая MAE, если факт часа 19 исправят с 21 до 29 без изменения прогнозов?\u003c/p>\u003c/div>\u003c/article>","question":"Какую модель вы выбрали и как изменится её итоговая MAE, если факт часа 19 исправят с 21 до 29 без изменения прогнозов?","answer":"","notes":"\u003cp class=\"slide-reference\">Слайд 18 из 18\u003c/p>\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9CS0YvQsdGA0LDRgtGMINC80L7QtNC10LvRjCDQtNC70Y8g0YHQu9C10LTRg9GO0YnQuNGFINGH0LDRgdC+0LLCuy4iIiIKCmZyb20gc2tsZWFybi5iYXNlIGltcG9ydCBjbG9uZQpmcm9tIHNrbGVhcm4uZHVtbXkgaW1wb3J0IER1bW15UmVncmVzc29yCmZyb20gc2tsZWFybi5lbnNlbWJsZSBpbXBvcnQgUmFuZG9tRm9yZXN0UmVncmVzc29yCmZyb20gc2tsZWFybi5tZXRyaWNzIGltcG9ydCBtZWFuX2Fic29sdXRlX2Vycm9yCmZyb20gc2tsZWFybi50cmVlIGltcG9ydCBEZWNpc2lvblRyZWVSZWdyZXNzb3IKCgojINCd0L7QvNC10YAg0YfQsNGB0LAg0LIg0YHQvNC10L3QtSDQuCDQutCw0LvQtdC90LTQsNGA0L3Ri9C5INGC0LjQvyDRgdC80LXQvdGLLgpYID0gWyhpICUgNCwgKGkgLy8gNCkgJSAyKSBmb3IgaSBpbiByYW5nZSgyMCldCnkgPSBbCiAgICA4LCAxMiwgMjEsIDE4LCAxNSwgMjUsIDE5LCA5LCA5LCAxMywgMjIsIDE4LAogICAgMTYsIDI1LCAxOCwgMTAsIDksIDE0LCAyOSwgMjEsCl0KYmxvY2tzID0gWyg4LCAxMiksICgxMiwgMTYpXQp0ZXN0X2Jsb2NrID0gKDE2LCAyMCkKbW9kZWxzID0gewogICAgItC80LXQtNC40LDQvdCwIjogRHVtbXlSZWdyZXNzb3Ioc3RyYXRlZ3k9Im1lZGlhbiIpLAogICAgItC00LXRgNC10LLQviI6IERlY2lzaW9uVHJlZVJlZ3Jlc3NvcihtYXhfZGVwdGg9MiwgcmFuZG9tX3N0YXRlPTE3KSwKICAgICLQu9C10YEiOiBSYW5kb21Gb3Jlc3RSZWdyZXNzb3Iobl9lc3RpbWF0b3JzPTI0LCBtYXhfZGVwdGg9MiwgcmFuZG9tX3N0YXRlPTE3KSwKfQoKCmRlZiBwcmVkaWN0X2Jsb2NrKG1vZGVsLCBzdGFydCwgZW5kKToKICAgICIiItCS0LXRgNC90YPRgtGMINC/0YDQvtCz0L3QvtC30Ysg0LTQu9GPINGH0LDRgdC+0LIg0YEg0L3QvtC80LXRgNCwIHN0YXJ0INC00L4gZW5kLCDQvdC1INCy0LrQu9GO0YfQsNGPIGVuZC4iIiIKICAgIGNhbmRpZGF0ZSA9IGNsb25lKG1vZGVsKQogICAgcmFpc2UgTm90SW1wbGVtZW50ZWRFcnJvcigi0J7QsdGD0YfQuNGC0LUgY2FuZGlkYXRlINC90LAg0YDQsNC90L3QuNGFINGH0LDRgdCw0YUg0Lgg0YHQv9GA0L7Qs9C90L7Qt9C40YDRg9C50YLQtSDQsdC70L7Qui4iKQoKCiMg0KDQsNGB0YHRh9C40YLQsNC50YLQtSBtZWFuX2Fic29sdXRlX2Vycm9yINC00LvRjyDQutCw0LbQtNC+0LPQviDQutCw0L3QtNC40LTQsNGC0LAg0LIg0LrQsNC20LTQvtC8INCx0LvQvtC60LUuCiMg0J/QvtGB0LvQtSDQstGL0LHQvtGA0LAg0LrQsNC90LTQuNC00LDRgtCwINGB0YDQsNCy0L3QuNGC0LUg0L/RgNC+0LPQvdC+0Lcg0YEg0YTQsNC60YLQsNC80Lgg0L/QvtC30LTQvdC10LPQviDQsdC70L7QutCwLgo=\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Нарисуйте шкалу от 0 до 19. Для каждой проверки подпишите, какие данные успели войти в обучение и где начнутся неизвестные ответы. Здесь факт считается известным после завершения своего часа. У второго отрезка ранняя проверка уже произошла и может войти в историю второго прогона.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Подготовьте функцию, которая получает кандидата и пару \u003ccode>start, end\u003c/code>. Создайте новый экземпляр через \u003ccode>clone\u003c/code>, обучите его на \u003ccode>X[:start], y[:start]\u003c/code> и получите прогнозы \u003ccode>X[start:end]\u003c/code>. На одном прогоне сначала проверьте количество строк. Заполните таблицу из двух MAE для каждого кандидата и ещё одного столбца среднего. Выберите наименьшее среднее, при равенстве оставьте более раннего кандидата в списке.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> Обучите выбранную модель на первых 16 часах один раз, получите четыре прогноза и сравните с итогом. Затем измените один поздний факт и пересчитайте MAE с теми же прогнозами. Объясните, почему ни прогнозы, ни победитель от исправления позднего факта не должны измениться.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Обменяйтесь шкалой, таблицей, именем кандидата, четырьмя поздними прогнозами и двумя итоговыми MAE. Защитите выбор по среднему двух ранних периодов. Назовите по одному раннему и позднему ограничению выводов. Например, здесь известен только календарный тип смены и проверено мало будущих часов.\u003c/p>\n\u003cp>Если ошибка подозрительно мала у всех моделей, проверьте, не зашёл ли срез обучения в проверку. Если для расчёта MAE переданы ранние факты \u003ccode>y[:start]\u003c/code>, сравнение сделано на разных часах. Факты для данной проверки лежат в \u003ccode>y[start:end]\u003c/code>. Если кандидат определяется по последней строке таблицы, вернитесь к зафиксированному правилу сравнения. Сохраните одинаковые признаки для всех кандидатов.\u003c/p>\n\u003cp>Последний прогноз равен примерно 16,056, поэтому исправление факта с 21 до 29 сохраняет знак отклонения и прибавляет 8 к сумме модулей. При четырёх часах MAE растёт ровно на 2 аренды за час.\u003c/p>\n\u003cpre>\u003ccode class=\"language-python\"># Номер часа в смене и календарный тип смены\nX = [(i % 4, (i // 4) % 2) for i in range(20)]\nblocks = [(8, 12), (12, 16)]\ntest_block = (16, 20)\n\u003c/code>\u003c/pre>\n\u003cp>Часы идут слева направо. Подберите кандидата на часах 8–11 и 12–15, каждый раз обучаясь только на предыдущих часах. Часы 16–19 отложены на итог.\u003c/p>\n\u003cp>Факты по четырёхчасовым блокам: [8, 12, 21, 18] · [15, 25, 19, 9] · [9, 13, 22, 18] · [16, 25, 18, 10] · [9, 14, 29, 21].\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую модель вы выбрали и как изменится её итоговая MAE, если факт часа 19 исправят с 21 до 29 без изменения прогнозов?\u003c/p>\n\u003cp>Сформулируйте для диспетчера одним предложением, за счёт каких проверок выбран кандидат и чего ещё ожидать от новой недели неизвестно.\u003c/p>\n","kind":"project","activity":false,"work":"\u003cpre>\u003ccode class=\"language-python\"># Номер часа в смене и календарный тип смены\nX = [(i % 4, (i // 4) % 2) for i in range(20)]\nblocks = [(8, 12), (12, 16)]\ntest_block = (16, 20)\n\u003c/code>\u003c/pre>\n\u003cp>Часы идут слева направо. Подберите кандидата на часах 8–11 и 12–15, каждый раз обучаясь только на предыдущих часах. Часы 16–19 отложены на итог.\u003c/p>\n\u003cp>Факты по четырёхчасовым блокам: [8, 12, 21, 18] · [15, 25, 19, 9] · [9, 13, 22, 18] · [16, 25, 18, 10] · [9, 14, 29, 21].\u003c/p>\n\u003cp>\u003cstrong>Какую модель вы выбрали и как изменится её итоговая MAE, если факт часа 19 исправят с 21 до 29 без изменения прогнозов?\u003c/strong>\u003c/p>\n\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9CS0YvQsdGA0LDRgtGMINC80L7QtNC10LvRjCDQtNC70Y8g0YHQu9C10LTRg9GO0YnQuNGFINGH0LDRgdC+0LLCuy4iIiIKCmZyb20gc2tsZWFybi5iYXNlIGltcG9ydCBjbG9uZQpmcm9tIHNrbGVhcm4uZHVtbXkgaW1wb3J0IER1bW15UmVncmVzc29yCmZyb20gc2tsZWFybi5lbnNlbWJsZSBpbXBvcnQgUmFuZG9tRm9yZXN0UmVncmVzc29yCmZyb20gc2tsZWFybi5tZXRyaWNzIGltcG9ydCBtZWFuX2Fic29sdXRlX2Vycm9yCmZyb20gc2tsZWFybi50cmVlIGltcG9ydCBEZWNpc2lvblRyZWVSZWdyZXNzb3IKCgojINCd0L7QvNC10YAg0YfQsNGB0LAg0LIg0YHQvNC10L3QtSDQuCDQutCw0LvQtdC90LTQsNGA0L3Ri9C5INGC0LjQvyDRgdC80LXQvdGLLgpYID0gWyhpICUgNCwgKGkgLy8gNCkgJSAyKSBmb3IgaSBpbiByYW5nZSgyMCldCnkgPSBbCiAgICA4LCAxMiwgMjEsIDE4LCAxNSwgMjUsIDE5LCA5LCA5LCAxMywgMjIsIDE4LAogICAgMTYsIDI1LCAxOCwgMTAsIDksIDE0LCAyOSwgMjEsCl0KYmxvY2tzID0gWyg4LCAxMiksICgxMiwgMTYpXQp0ZXN0X2Jsb2NrID0gKDE2LCAyMCkKbW9kZWxzID0gewogICAgItC80LXQtNC40LDQvdCwIjogRHVtbXlSZWdyZXNzb3Ioc3RyYXRlZ3k9Im1lZGlhbiIpLAogICAgItC00LXRgNC10LLQviI6IERlY2lzaW9uVHJlZVJlZ3Jlc3NvcihtYXhfZGVwdGg9MiwgcmFuZG9tX3N0YXRlPTE3KSwKICAgICLQu9C10YEiOiBSYW5kb21Gb3Jlc3RSZWdyZXNzb3Iobl9lc3RpbWF0b3JzPTI0LCBtYXhfZGVwdGg9MiwgcmFuZG9tX3N0YXRlPTE3KSwKfQoKCmRlZiBwcmVkaWN0X2Jsb2NrKG1vZGVsLCBzdGFydCwgZW5kKToKICAgICIiItCS0LXRgNC90YPRgtGMINC/0YDQvtCz0L3QvtC30Ysg0LTQu9GPINGH0LDRgdC+0LIg0YEg0L3QvtC80LXRgNCwIHN0YXJ0INC00L4gZW5kLCDQvdC1INCy0LrQu9GO0YfQsNGPIGVuZC4iIiIKICAgIGNhbmRpZGF0ZSA9IGNsb25lKG1vZGVsKQogICAgcmFpc2UgTm90SW1wbGVtZW50ZWRFcnJvcigi0J7QsdGD0YfQuNGC0LUgY2FuZGlkYXRlINC90LAg0YDQsNC90L3QuNGFINGH0LDRgdCw0YUg0Lgg0YHQv9GA0L7Qs9C90L7Qt9C40YDRg9C50YLQtSDQsdC70L7Qui4iKQoKCiMg0KDQsNGB0YHRh9C40YLQsNC50YLQtSBtZWFuX2Fic29sdXRlX2Vycm9yINC00LvRjyDQutCw0LbQtNC+0LPQviDQutCw0L3QtNC40LTQsNGC0LAg0LIg0LrQsNC20LTQvtC8INCx0LvQvtC60LUuCiMg0J/QvtGB0LvQtSDQstGL0LHQvtGA0LAg0LrQsNC90LTQuNC00LDRgtCwINGB0YDQsNCy0L3QuNGC0LUg0L/RgNC+0LPQvdC+0Lcg0YEg0YTQsNC60YLQsNC80Lgg0L/QvtC30LTQvdC10LPQviDQsdC70L7QutCwLgo=\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Нарисуйте шкалу от 0 до 19. Для каждой проверки подпишите, какие данные успели войти в обучение и где начнутся неизвестные ответы. Здесь факт считается известным после завершения своего часа. У второго отрезка ранняя проверка уже произошла и может войти в историю второго прогона.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Подготовьте функцию, которая получает кандидата и пару \u003ccode>start, end\u003c/code>. Создайте новый экземпляр через \u003ccode>clone\u003c/code>, обучите его на \u003ccode>X[:start], y[:start]\u003c/code> и получите прогнозы \u003ccode>X[start:end]\u003c/code>. На одном прогоне сначала проверьте количество строк. Заполните таблицу из двух MAE для каждого кандидата и ещё одного столбца среднего. Выберите наименьшее среднее, при равенстве оставьте более раннего кандидата в списке.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> Обучите выбранную модель на первых 16 часах один раз, получите четыре прогноза и сравните с итогом. Затем измените один поздний факт и пересчитайте MAE с теми же прогнозами. Объясните, почему ни прогнозы, ни победитель от исправления позднего факта не должны измениться.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Обменяйтесь шкалой, таблицей, именем кандидата, четырьмя поздними прогнозами и двумя итоговыми MAE. Защитите выбор по среднему двух ранних периодов. Назовите по одному раннему и позднему ограничению выводов. Например, здесь известен только календарный тип смены и проверено мало будущих часов.\u003c/p>\n\u003cp>Если ошибка подозрительно мала у всех моделей, проверьте, не зашёл ли срез обучения в проверку. Если для расчёта MAE переданы ранние факты \u003ccode>y[:start]\u003c/code>, сравнение сделано на разных часах. Факты для данной проверки лежат в \u003ccode>y[start:end]\u003c/code>. Если кандидат определяется по последней строке таблицы, вернитесь к зафиксированному правилу сравнения. Сохраните одинаковые признаки для всех кандидатов.\u003c/p>\n\u003cp>Последний прогноз равен примерно 16,056, поэтому исправление факта с 21 до 29 сохраняет знак отклонения и прибавляет 8 к сумме модулей. При четырёх часах MAE растёт ровно на 2 аренды за час.\u003c/p>\n","start":120,"end":150}],"minutes":150}</script>
+<script>
+const experiments = new Map();
+function registerExperiment(n, build) { experiments.set(n, build); }
+// These four activities accompany the numbered classroom slides in notes_1_4.json.
+(() => {
+  const number = (value, digits = 2) => value.toLocaleString("ru-RU", {
+    maximumFractionDigits: digits
+  }).replace("-", "−");
+
+  const signed = (value, digits = 2) => (value > 0 ? "+" : "") + number(value, digits);
+  const names = (items) => items.join(", ") || "нет";
+  const resetButton = '<button type="button" data-reset>Сначала</button>';
+
+  registerExperiment(1, function (root) {
+    const clients = ["А", "Б", "В", "Г", "Д"];
+    const departed = [true, true, true, false, false];
+    const oldList = ["А", "Б", "Г"];
+    const choices = [oldList, ["Б", "В"], ["А", "Б", "В"]];
+    root.innerHTML = `
+      <p class="experiment-question">Если звонков станет меньше, могут ли два списка обнаружить поровну уходов? Кому позвонят впервые?</p>
+      <p class="experiment-conditions">Пять условных клиентов. Факт ухода известен после обзвона. Сопоставляем людей по букве в таблице.</p>
+      <div class="experiment-controls"><label>Новый список
+        <select data-input><option value="0">А, Б, Г (как прежде)</option><option value="1">Б, В</option><option value="2">А, Б, В</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const current = choices[Number(select.value)];
+      const changes = (condition) => clients.filter((id, i) => departed[i] && condition(id));
+      const gained = changes(id => current.includes(id) && !oldList.includes(id));
+      const lost = changes(id => !current.includes(id) && oldList.includes(id));
+      const hits = list => changes(id => list.includes(id)).length;
+      const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.map(cell => "<td>" + cell + "</td>").join("")}</tr>`;
+      result.innerHTML = `<table><thead><tr><th scope="col">Клиент</th>${clients.map(id => '<th scope="col">' + id + '</th>').join("")}</tr></thead>
+        <tbody>${row("Что произошло", departed.map(left => left ? "Ушёл" : "Остался"))}
+        ${row("Прежний звонок", clients.map(id => oldList.includes(id) ? "Да" : "Нет"))}
+        ${row("Новый звонок", clients.map(id => current.includes(id) ? "Да" : "Нет"))}</tbody></table>
+        <p><strong>Найденные уходы</strong> &nbsp; Было ${hits(oldList)} из 3 · Стало ${hits(current)} из 3</p>
+        <p>Впервые нашли: <strong>${names(gained)}</strong>. Потеряли из виду: <strong>${names(lost)}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "0"; draw(); });
+    draw();
+  });
+
+  registerExperiment(2, function (root) {
+    const first = [-2, 2, -2, 2];
+    root.innerHTML = `
+      <p class="experiment-question">Как изменятся две средние ошибки, если только в 08:00 диспетчер недооценит спрос ещё на четыре аренды?</p>
+      <p class="experiment-conditions">Четыре условных часа. На каждую ожидаемую аренду выделяют один велосипед. Внутри часа пополнения и повторной выдачи нет. Ошибка равна прогнозу минус факт.</p>
+      <div class="experiment-controls"><label>Ошибка прогноза Б в 08:00
+        <select data-input><option value="-8">−8 аренд</option><option value="-12">−12 аренд</option><option value="-4">−4 аренды</option><option value="0">0 аренд</option><option value="8">+8 аренд</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const peak = Number(select.value);
+      function row(label, errors) {
+        const mae = errors.reduce((sum, e) => sum + Math.abs(e), 0) / errors.length;
+        const rmse = Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / errors.length);
+        const cells = [...errors.map(e => signed(e)), number(mae), number(rmse)];
+        return `<tr><th scope="row">${label}</th>${cells.map(v => "<td>" + v + "</td>").join("")}</tr>`;
+      }
+      result.innerHTML = `<table><thead><tr><th scope="col">Прогноз</th><th scope="col">06:00</th><th scope="col">07:00</th><th scope="col">08:00</th><th scope="col">09:00</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead>
+        <tbody>${row("А", first)}${row("Б", [0, 0, peak, 0])}</tbody></table>
+        <p>Для Б средняя абсолютная ошибка (MAE) равна ${Math.abs(peak)} / 4 = <strong>${number(Math.abs(peak) / 4)}</strong>.</p>
+        <p>Корень из средней квадратической ошибки (RMSE) равен √(${peak * peak} / 4) = <strong>${number(Math.abs(peak) / 2)}</strong>.</p>
+        <p>По прогнозу Б в 08:00 <strong>${peak < 0 ? "нехватка велосипедов (" + Math.abs(peak) + " шт.)" : peak > 0 ? "избыток велосипедов (" + peak + " шт.)" : "спрос покрыт точно"}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "-8"; draw(); });
+    draw();
+  });
+
+  registerExperiment(3, function (root) {
+    const log = [
+      {day: 1, devices: ["А", "Б"]},
+      {day: 2, devices: ["А", "В"]},
+      {day: 3, devices: ["В", "Г"]}
+    ];
+    root.innerHTML = `
+      <p class="experiment-question">Вчера прибор В был новым. К какому заказу отнесём его завтрашнее измерение, если передвинем границу?</p>
+      <p class="experiment-conditions">Условный журнал, одна строка на прибор в сутки. Для обучения берём записи до конца выбранного дня, для проверки берём следующие сутки.</p>
+      <div class="experiment-controls"><label>Последний день обучения
+        <select data-input><option value="1">1 июня</option><option value="2">2 июня</option></select></label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const end = Number(select.value);
+      const known = new Set(log.filter(row => row.day <= end).flatMap(row => row.devices));
+      const test = log.find(row => row.day === end + 1);
+      const seen = test.devices.filter(id => known.has(id));
+      const fresh = test.devices.filter(id => !known.has(id));
+      const phase = day => day <= end ? "Обучение" : day === end + 1 ? "Проверка" : "Позже проверки";
+      const key = ids => ids.map(id => id + " · " + test.day + " июня").join(", ") || "нет";
+      result.innerHTML = `<table><thead><tr><th scope="col">Дата</th><th scope="col">Измеряли приборы</th><th scope="col">Часть опыта</th></tr></thead>
+        <tbody>${log.map(row => `<tr><th scope="row">${row.day} июня</th><td>${names(row.devices)}</td><td>${phase(row.day)}</td></tr>`).join("")}</tbody></table>
+        <p>К границе в обучении встретились <strong>${names([...known])}</strong>.</p>
+        <p>Следующее измерение знакомого прибора: <strong>${key(seen)}</strong> (${seen.length} из ${test.devices.length}).<br>
+        Первое измерение нового прибора: <strong>${key(fresh)}</strong> (${fresh.length} из ${test.devices.length}).</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "1"; draw(); });
+    draw();
+  });
+
+  registerExperiment(4, function (root) {
+    // Classifier fitted in the course environment with the corpus and labels below.
+    // scripts/check_classroom_cases.py uses the same vectorizer and classifier.
+    const corpus = ["claim prize", "claim gift", "order ready", "pickup ready"];
+    const coefficients = new Map(Object.entries({
+      claim: 0.46261119711098414, gift: 0.2933818223426872,
+      order: -0.2933818223426872, pickup: -0.2933818223426872,
+      prize: 0.2933818223426872, ready: -0.46261119711098414
+    }));
+    const intercept = 0;
+    const idf = new Map([...coefficients.keys()].map(word => {
+      const documents = corpus.filter(message => message.split(" ").includes(word)).length;
+      return [word, 1 + Math.log((1 + corpus.length) / (1 + documents))];
+    }));
+    root.innerHTML = `
+      <p class="experiment-question">Какая часть оценки пропадёт, если вместо знакомого слова написать выдуманное?</p>
+      <p class="experiment-conditions">Словарь и модель обучены один раз на четырёх фразах. Реклама: <i>claim prize</i>, <i>claim gift</i>. Обычные: <i>order ready</i>, <i>pickup ready</i>.</p>
+      <div class="experiment-controls"><label>Сообщение <textarea rows="2" cols="40" maxlength="80" data-input spellcheck="false" autocomplete="off">claim prize</textarea></label>
+        <button type="button" data-example="claim qzxqzx">Заменить одно слово</button>
+        <button type="button" data-example="qzxqzx">Только незнакомое</button> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const input = root.querySelector("textarea");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      if (!input.value.trim()) {
+        result.textContent = "Введите сообщение. Пустую строку в учебном конвейере отклоняем ещё до преобразования.";
+        return;
+      }
+      const tokens = input.value.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [];
+      const features = [];
+      for (const [word, weight] of coefficients) {
+        const count = tokens.filter(token => token === word).length;
+        if (count) features.push({word, weight, value: count * idf.get(word)});
+      }
+      const norm = Math.hypot(...features.map(feature => feature.value));
+      const terms = features.map(f => ({word: f.word, coordinate: f.value / norm, contribution: f.weight * f.value / norm}));
+      const score = terms.reduce((sum, term) => sum + term.contribution, intercept);
+      const detail = terms.map(term => `<b>${term.word}</b> ${number(term.coordinate, 3)}`).join(" · ");
+      const sum = terms.map(term => signed(term.contribution, 3)).join(" ");
+      result.innerHTML = `<p>Ненулевых признаков: <strong>${terms.length}</strong> из ${coefficients.size}. ${detail || "Все координаты равны нулю."}</p>
+        <p>Свободный член и вклады слов: <strong>0 ${sum}</strong>.<br>Итоговая оценка с округлением до тысячных: <strong>${number(score, 3)}</strong>.</p>
+        <p>Решение: <strong>${score > 0 ? "реклама" : "обычное"}</strong>. Модель выбирает рекламу при оценке строго выше нуля.</p>`;
+    }
+    input.addEventListener("input", draw);
+    root.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+      input.value = button.dataset.example;
+      draw();
+    }));
+    root.querySelector("[data-reset]").addEventListener("click", () => { input.value = "claim prize"; draw(); });
+    draw();
+  });
+})();
+
+// Дополнительные опыты пересчитывают условные примеры прямо в браузере.
+const classroomActivities = (() => {
+  const number = new Intl.NumberFormat("ru", {maximumFractionDigits: 2});
+  const format = value => number.format(value);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const score = (label, value) => "<p><strong>" + label + "</strong> " + value + "</p>";
+
+  function table(head, rows) {
+    return '<div class="table-wrap"><table><thead><tr>' +
+      head.map(label => '<th scope="col">' + label + '</th>').join("") +
+      "</tr></thead><tbody>" + rows.map(row => "<tr>" +
+        row.map(value => "<td>" + value + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>";
+  }
+
+  function bars(rows, units, max = Math.max(...rows.map(([, value]) => value))) {
+    return '<div class="activity-bars">' + rows.map(([label, value]) =>
+      '<div><span>' + label + '</span><meter min="0" max="' + Math.max(1, max) +
+      '" value="' + value + '" aria-label="' + label + '"></meter><strong>' +
+      format(value) + ' ' + units + '</strong></div>').join("") + '</div>';
+  }
+
+  function activity(container, question, fields, render) {
+    const form = document.createElement("form");
+    const intro = document.createElement("p");
+    intro.className = "experiment-question";
+    intro.textContent = question;
+    const controls = document.createElement("div");
+    controls.className = "experiment-controls";
+    const selects = fields.map(([name, options]) => {
+      const label = document.createElement("label");
+      label.textContent = name;
+      const select = document.createElement("select");
+      for (const [value, caption] of options) select.add(new Option(caption, value));
+      label.append(select);
+      controls.append(label);
+      return select;
+    });
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Сначала";
+    controls.append(reset);
+    const output = document.createElement("div");
+    output.className = "experiment-result activity-result";
+    output.setAttribute("aria-live", "polite");
+    const update = () => { output.innerHTML = render(...selects.map(s => s.value)); };
+    form.addEventListener("change", update);
+    reset.addEventListener("click", () => {
+      for (const select of selects) select.selectedIndex = 0;
+      update();
+    });
+    form.addEventListener("submit", event => event.preventDefault());
+    form.append(intro, controls, output);
+    container.append(form);
+    update();
+  }
+
+  return {
+    1(container) {
+      const rows = [["А", .91, 1], ["Б", .79, 0], ["В", .63, 1], ["Г", .63, 0],
+        ["Д", .42, 1], ["Е", .27, 0]];
+      activity(container, "Кого добавит один дополнительный звонок и как изменится полнота?",
+        [["Лимит звонков", rows.concat([[]]).map((_, i) => [i, String(i)])]], limit => {
+          const found = rows.slice(0, +limit).reduce((sum, row) => sum + row[2], 0);
+          return table(["Клиент", "Балл", "Ушёл", "Звонок"], rows.map(([id, value, actual], i) =>
+            [id, format(value), actual ? "да" : "нет", i < +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Точность среди звонков.", +limit ? found + " / " + limit : "Не определена при нуле звонков.") +
+            score("Полнота.", found + " / 3. Пропущено уходов " + (3 - found) + ".");
+        });
+    },
+    2(container) {
+      activity(container, "Какой общий резерв уменьшит цену промахов в трёх часах?",
+        [["Резерв на час", [0,5,10,15,20].map(n => [n, n + " велосипедов"])]], reserve => {
+          const plans = [90, 100, 110];
+          const facts = [105, 100, 95];
+          const rows = plans.map((value, i) => {
+            const total = value + +reserve;
+            const short = Math.max(facts[i] - total, 0);
+            const excess = Math.max(total - facts[i], 0);
+            return [value, facts[i], total, short, excess, 3 * short + excess];
+          });
+          return table(["План", "Факт", "С резервом", "Нехватка", "Излишек", "Цена"], rows) +
+            score("Общая цена.", rows.reduce((sum, row) => sum + row[5], 0) + " усл. ед.");
+        });
+    },
+    3(container) {
+      activity(container, "Какой метод выиграет, если длинный период получит больший вес?",
+        [["Что считаем одинаково важным", [["period", "Каждый период"], ["hour", "Каждый час"]]]],
+        unit => {
+          const weights = unit === "period" ? [1, 1] : [4, 16];
+          const average = (a, b) => (a * weights[0] + b * weights[1]) / (weights[0] + weights[1]);
+          const tree = average(1, 4), forest = average(3, 3);
+          return table(["Период", "Часов", "Дерево", "Лес"], [["Первый", 4, 1, 3], ["Второй", 16, 4, 3]]) +
+            bars([["Дерево", tree], ["Случайный лес", forest]], "аренд", 4) +
+            score("Меньше средний модуль ошибки.", tree < forest ? "У дерева." : "У леса.");
+        });
+    },
+    4(container) {
+      const docs = ["bonus prize", "bonus offer", "order ready", "order shipped"];
+      const words = [...new Set(docs.flatMap(doc => doc.split(" ")))].sort();
+      activity(container, "В каком режиме фраза из известных при чтении слов исчезнет из признаков?",
+        [["Минимум документов", [[1, "1 документ"], [2, "2 документа"]]],
+         ["Новое сообщение", ["prize ready", "bonus prize", "order"].map(s => [s, s])]],
+        (limit, message) => {
+          const frequencies = words.map(word => [word, docs.filter(doc => doc.split(" ").includes(word)).length]);
+          const kept = frequencies.filter(([, count]) => count >= +limit);
+          const present = kept.map(([word]) => word).filter(word => message.split(" ").includes(word));
+          return table(["Слово", "Документов", "В словаре"], frequencies.map(([word, count]) =>
+            [word, count, count >= +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Ненулевые признаки.", present.length ? present.join(", ") : "Нет, получился нулевой вектор.");
+        });
+    },
+    5(container) {
+      activity(container, "Останется ли покупатель у того же центра, если уменьшить вклад суммы?",
+        [["Масштаб суммы", [10,25,100].map(s => [s, s + " фунтов"])]], scale => {
+          const a = 1 + (80 / +scale) ** 2, b = 49 + (20 / +scale) ** 2;
+          return score("Клиент и центры.", "Клиент (3, 180 £), А (2, 100 £), Б (10, 200 £).") +
+            bars([["До центра А", a], ["До центра Б", b]], "", 70) +
+            score("Квадраты расстояний.", "Суммы разделены на " + scale + " перед расчётом.") +
+            score("Ближайший центр.", a < b ? "А." : "Б.");
+        });
+    },
+    6(container) {
+      const facts = [10, 14, 9, 13];
+      const seasonal = [8, 12, 10, 10];
+      const predictions = {1:[9,15,9,12], 24:[8,11,10,11]};
+      activity(container, "Сохранится ли преимущество модели при другом горизонте или наборе часов?",
+        [["Горизонт", [[1, "1 час"], [24, "24 часа"]]], ["Проверка", [[0, "Все часы"], [2, "Последние два"]]]],
+        (horizon, start) => {
+          const rows = facts.map((fact, i) => [i+1, fact, seasonal[i], predictions[horizon][i]]).slice(+start);
+          const mae = index => mean(rows.map(row => Math.abs(row[1] - row[index])));
+          return table(["Час", "Факт", "Сезонное правило", "Модель"], rows) +
+            bars([["Сезонное правило", mae(2)], ["Модель", mae(3)]], "аренды", 4) +
+            score("Показатель.", "Средний модуль ошибки на одних и тех же " + rows.length + " часах.");
+        });
+    },
+    7(container) {
+      const vertical = [-1,0,1,-1,0,1,-1,0,1], horizontal = [-1,-1,-1,0,0,0,1,1,1];
+      function grid(values, label, pixels) {
+        return '<figure class="activity-grid' + (pixels ? ' pixel-grid' : '') + '"><figcaption>' +
+          label + '</figcaption><div>' +
+          values.map(value => '<span' + (pixels && value ? ' class="lit"' : '') + '>' +
+            (value < 0 ? "−" + (-value) : value) + '</span>').join("") + '</div></figure>';
+      }
+      activity(container, "Какой отклик получим, если край или ядро повернуть, а светлое поменять с тёмным?",
+        [["Край", [["h", "Горизонтальный"], ["v", "Вертикальный"]]],
+         ["Ядро", [["v", "Вертикальная граница"], ["h", "Горизонтальная граница"]]],
+         ["Полярность", [[0, "Исходная"], [1, "Обратная"]]],
+         ["Выход", [[0, "Сырой"], [1, "После ReLU"]]]], (edge, kernel, invert, relu) => {
+          const patch = edge === "h" ? [0,0,0,1,1,1,1,1,1] : [0,1,1,0,1,1,0,1,1];
+          const values = +invert ? patch.map(value => 1 - value) : patch;
+          const weights = kernel === "v" ? vertical : horizontal;
+          const terms = values.map((value, i) => value * weights[i]);
+          const response = terms.reduce((sum, value) => sum + value, 0);
+          return '<div class="activity-grids">' + grid(values, "Окно", true) + grid(weights, "Ядро", false) +
+            grid(terms, "Произведения", false) + "</div>" +
+            score("Сумма.", format(response) + ".") +
+            score("Отклик на выходе.", format(+relu ? Math.max(0, response) : response) + ".");
+        });
+    },
+    8(container) {
+      const rows = [["u", 11, 12], ["v", 13, 10], ["w", 65, 40]];
+      activity(container, "Что можно сказать об ошибке, пока пришли факты только по части заказов?",
+        [["Поступили факты", [[0, "Ни одного"], [1, "u"], [2, "u и v"], [3, "u, v и w"]]]], count => {
+          const known = +count;
+          return table(["Ключ", "Прогноз, мин", "Факт, мин", "Промах, мин"],
+            rows.map(([key, prediction, actual], i) => [key, prediction, i < known ? actual : "Ожидаем",
+              i < known ? Math.abs(prediction - actual) : "—"])) +
+            score("Охват проверки.", known + " / 3.") +
+            score("Средний модуль ошибки.", known
+              ? format(mean(rows.slice(0, known).map(([, p, y]) => Math.abs(p - y)))) + " мин."
+              : "Пока нет ни одного факта.");
+        });
+    }
+  };
+})();
+
+(() => {
+  "use strict";
+  const deck = JSON.parse(document.getElementById("lecture-data").textContent);
+  const get = id => document.getElementById(id);
+  const stage = get("stage"), panel = get("panel"), body = get("panel-body");
+  const experiment = document.createElement("div");
+  const activity = document.createElement("div");
+  experiments.get(deck.module)(experiment);
+  classroomActivities[deck.module](activity);
+  let index = 0, trigger = null;
+
+  function fromHash() {
+    const match = /^#(\d+)$/.exec(location.hash);
+    return match ? Math.min(deck.slides.length, Math.max(1, Number(match[1]))) - 1 : 0;
+  }
+  function display(target, remember = true) {
+    index = Math.min(deck.slides.length - 1, Math.max(0, target));
+    const slide = deck.slides[index];
+    stage.innerHTML = slide.screen;
+    get("prev").disabled = index === 0;
+    get("next").disabled = index === deck.slides.length - 1;
+    get("reveal").hidden = !slide.answer;
+    get("counter").textContent = (index + 1) + " / " + deck.slides.length;
+    get("lab-open").textContent = index + 1 === deck.experiment.slide ? "Открыть опыт" : "К опыту";
+    if (remember) history.replaceState(null, "", "#" + (index + 1));
+    window.scrollTo(0, 0);
+  }
+  function openPanel(title, content, opener) {
+    trigger = opener;
+    get("panel-title").textContent = title;
+    body.replaceChildren();
+    if (typeof content === "string") body.innerHTML = content;
+    else body.append(content);
+    panel.showModal();
+    panel.scrollTop = 0;
+    get("close").focus({preventScroll: true});
+  }
+  function openReading(title, html, opener) {
+    openPanel(title, '<div class="notes-text">' + html + "</div>", opener);
+    for (const code of body.querySelectorAll("pre code.language-python")) {
+      const copy = document.createElement("button");
+      copy.className = "copy-code";
+      copy.textContent = "Скопировать код";
+      code.closest("pre").before(copy);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = "Код скопирован";
+        } catch {
+          const selection = window.getSelection(), range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Код выделен. Нажмите Ctrl+C";
+        }
+      };
+    }
+  }
+  get("prev").onclick = () => display(index - 1);
+  get("next").onclick = () => display(index + 1);
+  stage.addEventListener("change", event => {
+    if (event.target.id !== "augmentation-shift") return;
+    for (const variant of stage.querySelectorAll("[data-shift]")) {
+      variant.hidden = variant.dataset.shift !== event.target.value;
+    }
+  });
+  stage.addEventListener("click", event => {
+    const slide = deck.slides[index];
+    if (event.target.id === "activity-open") openPanel(slide.title, activity, event.target);
+    if (event.target.id === "work-open") openReading(slide.title, slide.work, event.target);
+  });
+  get("close").onclick = () => panel.close();
+  panel.addEventListener("close", () => {
+    body.replaceChildren();
+    if (trigger?.isConnected) trigger.focus({preventScroll: true});
+  });
+  panel.addEventListener("click", event => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
+  });
+  get("reveal").onclick = () => {
+    const slide = deck.slides[index];
+    openPanel("Разбор ответа", '<p class="question">' + slide.question + '</p><p class="answer">' + slide.answer + '</p>', get("reveal"));
+  };
+  get("notes").onclick = () => {
+    const s = deck.slides[index];
+    openReading(s.title, '<p class="notes-time">' + s.start + "–" + s.end + " мин.</p>" + s.notes, get("notes"));
+  };
+  get("contents").onclick = () => {
+    const list = document.createElement("ol");
+    list.className = "toc";
+    deck.slides.forEach((s, i) => {
+      const item = document.createElement("li"), button = document.createElement("button");
+      const number = document.createElement("span");
+      number.className = "num";
+      number.textContent = i + 1;
+      const time = document.createElement("span");
+      time.className = "toc-time";
+      time.textContent = s.start + "–" + s.end + " мин.";
+      button.append(number, s.title + (i + 1 === deck.experiment.slide || s.activity ? " · опыт" : ""), time);
+      button.setAttribute("aria-current", String(index === i));
+      button.onclick = () => { panel.close(); display(i); };
+      item.append(button); list.append(item);
+    });
+    const block = document.createElement("div"), footer = document.createElement("p");
+    footer.className = "toc-foot";
+    const catalog = document.createElement("a");
+    catalog.href = deck.catalog; catalog.textContent = "Каталог восьми занятий";
+    footer.append(catalog, " · " + deck.minutes + " минут с перерывом. Стрелки листают слайды. Esc закрывает окно.");
+    block.append(list, footer);
+    openPanel(deck.title, block, get("contents"));
+  };
+  get("lab-open").onclick = () => {
+    if (index + 1 !== deck.experiment.slide) { display(deck.experiment.slide - 1); return; }
+    openPanel(deck.experiment.title, experiment, get("lab-open"));
+  };
+  stage.addEventListener("click", event => {
+    const button = event.target.closest(".step-prev,.step-next");
+    if (!button) return;
+    const sequence = button.closest(".lesson-steps");
+    const cards = [...sequence.querySelectorAll(".step-card")];
+    const previous = sequence.querySelector(".step-prev");
+    const next = sequence.querySelector(".step-next");
+    const current = cards.findIndex(card => !card.hidden);
+    const target = current + (button === previous ? -1 : 1);
+    cards[current].hidden = true;
+    cards[target].hidden = false;
+    sequence.querySelector(".step-number").textContent = "Этап " + (target + 1) + " из " + cards.length;
+    previous.disabled = target === 0;
+    next.disabled = target === cards.length - 1;
+    if (button.disabled) (button === previous ? next : previous).focus({preventScroll: true});
+  });
+  get("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { openPanel("Полный экран", "<p>Для полноэкранного режима браузера нажмите F11.</p>", get("fullscreen")); }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    get("fullscreen").textContent = document.fullscreenElement ? "Свернуть экран" : "Во весь экран";
+  });
+  document.addEventListener("keydown", event => {
+    if (panel.open || event.ctrlKey || event.altKey || event.metaKey ||
+        event.target.closest("input,select,textarea")) return;
+    const keys = {ArrowLeft:index-1, PageUp:index-1, ArrowRight:index+1, PageDown:index+1, Home:0, End:deck.slides.length-1};
+    if (event.key in keys) { event.preventDefault(); display(keys[event.key]); }
+    else if (event.key === " " && !get("reveal").hidden && !event.target.closest("button,a,input,select,textarea")) {
+      event.preventDefault(); get("reveal").click();
+    }
+  });
+  window.addEventListener("hashchange", () => { if (panel.open) panel.close(); display(fromHash(), false); });
+  display(fromHash(), false);
+})();
+
+</script>
+</body></html>

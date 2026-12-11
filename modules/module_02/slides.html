@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сколько велосипедов не хватит в час пик?</title>
+<style>:root{color-scheme:light;--ink:#142e3c;--mute:#47616c;--teal:#006866;--paper:#fcfbf6;--line:#b8c9c7;--wash:#e6f0ec;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(19px,1.72vw,34px)/1.32 "Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=text],textarea{border:1px solid var(--line);border-radius:.38em;background:#fff;padding:.4em .73em;max-width:100%}
+textarea{resize:vertical;min-width:0}
+button,select{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#e1efea}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b74f14;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:650}
+button.primary:hover:not(:disabled){background:#004b4b}
+.toolbar,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:.57em 3.4vw;font-size:clamp(15px,1.28vw,23px);font-weight:550}
+.toolbar{justify-content:flex-end;border-bottom:1px solid var(--line)}
+.tools,.actions,.pager{display:flex;align-items:center;gap:.5em}.tools button{background:transparent;border-color:transparent}.tools button:hover{border-color:var(--line)}
+footer{background:#f0f4ef;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:1}
+#counter{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+#stage{width:100%;max-width:1850px;margin:auto;outline:none;align-self:center;padding:clamp(15px,2.2vh,34px) 5.4vw}
+#stage article{max-width:100%}
+h1,h2,h3,p,pre,figure{margin:0}h1{font-size:clamp(32px,3.35vw,65px);line-height:1.08;letter-spacing:-.035em;margin:.20em 0 .48em;font-weight:680;text-wrap:balance}
+h2{font-size:1.45em;line-height:1.15;letter-spacing:-.02em}
+.evidence{font-size:1.08em;display:grid;gap:.5em}
+.evidence p,.question,.answer{max-width:62em;text-wrap:pretty;overflow-wrap:anywhere}
+.evidence p:only-child{font-size:1.28em;max-width:44em}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;font-size:.97em;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #bed0cc;padding:.30em .66em;vertical-align:middle}
+th{font-weight:650;background:#dcebe5;color:#183d40}
+tbody tr:nth-child(even){background:#f0f4ef}
+pre{background:#e9efec;color:#153d46;border-left:.18em solid #17827b;padding:.54em .82em;font:clamp(19px,1.65vw,32px)/1.34 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.prompt{margin-top:clamp(14px,2.7vh,34px);padding:.48em 0 .1em .78em;border-left:.20em solid #c26c32;color:#303e44}
+.question{font-size:1.06em;font-weight:600}
+pre code{font:inherit}
+figure{width:100%;text-align:center}figure img{display:block;max-height:40vh;max-width:100%;width:auto;height:auto;object-fit:contain;margin:auto}
+figure figcaption{color:var(--mute);font-size:.75em;margin-top:.12em}
+.visual-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:1em}.visual-pair figure{grid-column:2;grid-row:1}
+.visual-pair figure img{max-height:29vh}
+dialog{border:1px solid #8fa5a0;border-radius:.7em;color:var(--ink);background:var(--paper);padding:0;width:min(94vw,1560px);max-width:97vw;max-height:94vh;overflow:auto;box-shadow:0 15px 65px #0a252c38}
+dialog::backdrop{background:#122e3ad1}
+.modal-head{position:sticky;top:0;z-index:2;background:var(--paper);padding:.58em 1.05em;display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.27em}.modal-head button{font-size:.82em;white-space:nowrap}
+#panel-body{padding:.8em 1.15em 1em}
+.answer{font-size:1.27em;margin-top:.9em;color:#005957}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;margin:0;padding:0;list-style:none}
+.toc button{text-align:left;width:100%;height:100%;display:flex;align-items:baseline;gap:.6em;font-size:.86em}
+.toc .num{color:var(--teal);font-weight:bold;min-width:1.35em}.toc button[aria-current=true]{border-color:var(--teal);background:var(--wash)}
+.toc-foot{font-size:.76em;margin:.9em 0 0;color:var(--mute)}a{color:var(--teal)}
+.notes-text{max-width:78ch;margin:auto;font-size:.95em}.notes-text p,.notes-text h3,.notes-text pre,.notes-text table{margin:.65em 0}.notes-text h3{font-size:1.05em;color:var(--teal)}.notes-text pre{font-size:.92em}
+.notes-text img{display:block;max-width:100%;height:auto;margin:auto}
+.notes-time,.toc-time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.81em}
+.toc-time{margin-left:auto;white-space:nowrap}
+.notes-text .notes-time{margin:0 0 .65em}
+.copy-code{font-size:.77em}
+#activity-open,#work-open{justify-self:start;margin-top:.17em;font-size:.82em}
+.activity-bars{display:grid;gap:.45em;margin:.55em 0}
+.activity-bars div{display:grid;grid-template-columns:8.7em minmax(3em,19em) minmax(3em,auto);align-items:center;gap:.5em}
+.activity-bars meter{width:100%;height:1.15em;accent-color:var(--teal)}
+.activity-grids{display:flex;flex-wrap:wrap;justify-content:center;gap:.65em 1.4em}
+.activity-grid{width:auto}
+.activity-grid figcaption{font-size:.82em;margin-bottom:.3em}
+.activity-grid>div{display:grid;grid-template-columns:repeat(3,1.55em);gap:.12em}
+.activity-grid span{background:#e5eee9;padding:.16em .08em;font-variant-numeric:tabular-nums}
+.pixel-grid span{background:#283e4a;color:#fff}
+.pixel-grid .lit{background:#fff8db;color:#172f3d;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:560px){.activity-bars div{grid-template-columns:minmax(5em,8em) minmax(2.5em,1fr) auto}}
+
+
+
+.experiment-question{font-size:1.1em;font-weight:650;color:#0b5053}.experiment-conditions,.experiment-note{color:var(--mute)}
+.experiment-conditions{margin:.38em 0;font-size:.9em}
+.experiment-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65em;margin:.65em 0;padding:.58em .7em;background:var(--wash);border-radius:.35em;font-size:.91em}
+.experiment-controls label{display:flex;gap:.42em;align-items:center;flex-wrap:wrap;font-weight:600}.experiment-controls input{width:13em}
+.experiment-result{font-size:.96em}.experiment-result p{margin:.37em 0}.experiment-result strong{color:#005c59}
+.experiment-result table{width:100%}.experiment-result th,.experiment-result td{padding:.25em .52em}
+.augmentation .experiment-controls{justify-content:center;margin:.35em 0 .55em}
+.augmentation img{max-height:23vh;image-rendering:pixelated}
+@media(max-height:780px) and (min-width:900px){#stage{padding-top:.65em;padding-bottom:.65em}h1{margin-bottom:.38em}.prompt{margin-top:.68em}.toolbar,footer{padding-top:.42em;padding-bottom:.42em}}
+@media(max-width:850px){body{font-size:18px}.toolbar,footer{padding:.48em 3vw;flex-wrap:wrap}.tools{gap:.12em}.tools button{padding:.3em}#stage{padding:1em 4vw}.toc{grid-template-columns:1fr}h1{font-size:32px}.visual-pair{display:flex;flex-direction:column}.visual-pair figure{order:1}.modal-head{gap:.4em}#panel-body{padding:.75em}th,td{padding:.32em .4em}.experiment-controls{gap:.4em}.experiment-controls label{gap:.25em}}
+@media(max-width:560px){.toolbar{gap:.25em}.tools{flex-wrap:wrap}footer{position:static}.pager,.actions{gap:.25em}.experiment-result table{font-size:.86em;overflow-wrap:anywhere}.experiment-result th,.experiment-result td{padding:.23em}.experiment-controls label{display:block}}
+
+.step-cards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.45em}
+.step-card{grid-row:1;align-content:center;padding:.5em .68em;background:var(--wash);border-left:3px solid #17827b}
+.step-cards:not(.office-steps) .step-card{grid-column:1;min-height:4.7em}
+.step-cards:not(.office-steps) .step-card[hidden]{display:block;visibility:hidden}
+.step-card .step-title{color:#005957;font-weight:700;margin-bottom:.12em}
+.step-card p:only-child{font-size:inherit}
+.evidence :not(pre) > code{font:inherit}
+.step-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5em;margin-top:.35em;font-size:.73em}
+.step-number{min-width:6.2em;text-align:center;color:var(--mute)}
+.notes-text blockquote{margin:.8em 0;padding:.1em .66em;border-left:4px solid #14786e;background:#e6f0ec}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="tools">
+    <button id="contents" aria-haspopup="dialog">Содержание</button>
+    <button id="notes" aria-haspopup="dialog">Пояснения</button>
+    <button id="fullscreen">Во весь экран</button>
+  </div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<footer>
+  <div class="pager"><button id="prev" aria-label="Предыдущий слайд">← Назад</button>
+    <span id="counter" aria-live="polite"></span><button id="next" aria-label="Следующий слайд">Далее →</button></div>
+  <div class="actions"><button id="reveal" aria-haspopup="dialog">Сверить ответ</button>
+  <button id="lab-open" class="primary" aria-haspopup="dialog">К опыту</button></div>
+</footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="modal-head"><h2 id="panel-title"></h2>
+  <button id="close" autofocus>К слайду <span aria-hidden="true">×</span></button></div>
+  <div id="panel-body"></div></dialog>
+<script id="lecture-data" type="application/json">{"module":2,"title":"Сколько велосипедов не хватит в час пик?","catalog":"../../index.html","experiment":{"slide":10,"title":"Один промах в час пик","notes":"В трёх из четырёх часов у Б вообще нет ошибки. Увеличим единственный промах в восемь утра с восьми до двенадцати аренд. До переключения прикиньте, что делится на четыре в каждой формуле.\n\nСумма модулей стала равна 12, а сумма квадратов 144. Средний модуль вырастет с 2 до 3, корень из среднего квадрата с 4 до 6. Сравним теперь −8 и +8. Обе меры вернутся к 2 и 4. Скажите от лица диспетчера, что делать с запасом в одном случае и в другом."},"slides":[{"title":"Сколько велосипедов не хватит в час пик?","screen":"\u003carticle aria-label=\"Слайд 1\">\u003ch1>Сколько велосипедов не хватит в час пик?\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Диспетчер распределяет велосипеды по часам. Для него важно, сколько поездок останется без велосипеда утром.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если две модели одинаково ошибаются в среднем, можно ли выбрать любую?\u003c/p>\u003c/div>\u003c/article>","question":"Если две модели одинаково ошибаются в среднем, можно ли выбрать любую?","answer":"Нужны часы, знак и размер ошибок. Одинаковая средняя абсолютная ошибка совместима с разной нехваткой в пик.","notes":"\u003cp class=\"slide-reference\">Слайд 1 из 20\u003c/p>\u003cp>Поставим себя на место диспетчера. Одну и ту же цифру можно написать в плане на все сутки или в плане на ближайший час. Тогда она будет относиться к разным поручениям. Нам нужна строка на конкретный час и известное позднее число аренд, с которым её можно сравнить.\u003c/p>\n\u003cp>Цель в исходном наборе, \u003ccode>cnt\u003c/code>, означает число совершённых аренд за час. База не сообщает, сколько желающих не нашли велосипед. Дефицит в учебном примере считаем при явном допущении, что выделяем прогнозное число велосипедов и каждая аренда требует отдельного велосипеда в пределах часа.\u003c/p>\n\u003cp>Сейчас прогнозируем число аренд за час. Запас диспетчер назначит отдельным правилом. Ошибка прогноза описывает расхождение с фактом, а стоимость запаса зависит ещё и от цены нехватки.\u003c/p>\n\u003cp>Диспетчер распределяет велосипеды по часам. Для него важно, сколько поездок останется без велосипеда утром.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если две модели одинаково ошибаются в среднем, можно ли выбрать любую?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нужны часы, знак и размер ошибок. Одинаковая средняя абсолютная ошибка совместима с разной нехваткой в пик.\u003c/p>\n\u003cp>Сначала остановимся на утре, когда ответ ещё неизвестен. Что диспетчер вправе прочитать перед решением? Из этого вопроса получится список подходящих признаков.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":0,"end":3},{"title":"Сначала момент прогноза, затем признаки","screen":"\u003carticle aria-label=\"Слайд 2\">\u003ch1>Сначала момент прогноза, затем признаки\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">К началу 18:00\u003c/th>\u003cth scope=\"col\">Когда известно\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Час, календарь, рабочий день\u003c/td>\u003ctd>Заранее\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Итог за 17:00–18:00\u003c/td>\u003ctd>После получения отчёта\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Число поездок за 18:00–19:00\u003c/td>\u003ctd>По окончании прогнозируемого часа\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что произойдёт, если передать модели обе части счётчика за прогнозируемый час?\u003c/p>\u003c/div>\u003c/article>","question":"Что произойдёт, если передать модели обе части счётчика за прогнозируемый час?","answer":"Вместе они дают сам ответ. Для честного прогноза используем лишь данные, уже доступные в 18:00.","notes":"\u003cp class=\"slide-reference\">Слайд 2 из 20\u003c/p>\u003cp>Полезно прочитать одну строку в двух временах. Когда прогноз собирают, есть календарь. Когда час заканчивается, известен фактический спрос. Заполните мысленно эти две колонки для одного часа. Если факт попал в первую, на бумаге модель сможет угадать гораздо больше, чем во время работы.\u003c/p>\n\u003cp>У наблюдения есть время интервала и время, когда его значение попадает в систему. Итог за предыдущий час можно использовать только после поступления отчёта. Для сравнения в этой лекции модель ограничена календарными полями. Погоду, фактически измеренную в будущем часу, тоже исключили. Прогноз погоды, выпущенный заранее, был бы другим источником данных.\u003c/p>\n\u003cp>Когда отчёт за прошлый час запаздывает, его значение может стать доступно позже времени выпуска. В набор признаков к конкретному выпуску входит лишь то, что успело поступить.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>К началу 18:00\u003c/th>\n  \u003cth>Когда известно\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Час, календарь, рабочий день\u003c/td>\n  \u003ctd>Заранее\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Итог за 17:00–18:00\u003c/td>\n  \u003ctd>После получения отчёта\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Число поездок за 18:00–19:00\u003c/td>\n  \u003ctd>По окончании прогнозируемого часа\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что произойдёт, если передать модели обе части счётчика за прогнозируемый час?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Вместе они дают сам ответ. Для честного прогноза используем лишь данные, уже доступные в 18:00.\u003c/p>\n\u003cp>Если момент выпуска определён, можно разыграть его на старых данных. Но дата должна влиять и на то, какие строки модель видит при обучении. Перейдём к выбору периода для проверки.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":3,"end":7},{"title":"Учимся на прошлом, проверяем на будущем","screen":"\u003carticle aria-label=\"Слайд 3\">\u003ch1>Учимся на прошлом, проверяем на будущем\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Назначение\u003c/th>\u003cth scope=\"col\">Период\u003c/th>\u003cth scope=\"col\">Часов\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Обучение\u003c/td>\u003ctd>Январь 2011 – апрель 2012\u003c/td>\u003ctd>11 539\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Выбор\u003c/td>\u003ctd>Май – август 2012\u003c/td>\u003ctd>2952\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cpre>\u003ccode>assert train[&quot;timestamp&quot;].max() &lt; valid[&quot;timestamp&quot;].min()\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему важно сохранить индекс при извлечении факта и признаков?\u003c/p>\u003c/div>\u003c/article>","question":"Почему важно сохранить индекс при извлечении факта и признаков?","answer":"Прогноз и ответ должны относиться к одному часу. Порядок дат отделяет будущее, а ключ предотвращает смещение строк внутри части.","notes":"\u003cp class=\"slide-reference\">Слайд 3 из 20\u003c/p>\u003cp>Допустим, мы сравниваем прогнозы для новых летних часов. Перемешивание по одной строке могло бы показать соседние дни того же лета и при обучении, и при оценке. Представьте распоряжение диспетчера утром первого дня проверки. Какие из строк в этот момент уже завершились?\u003c/p>\n\u003cp>\u003ccode>timestamp\u003c/code> служит ключом почасовой записи. До построения признаков задайте границы частей, затем сохраните порядок и ключ для сверки. Число строк в периоде и число часов по календарю могут различаться. Например, при отсутствии записи за 17:00 соседними в таблице окажутся 16:00 и 18:00. Это две наблюдавшиеся строки, хотя между отметками два часа.\u003c/p>\n\u003cp>У строки есть календарный ключ, например отметка начала часа. По нему восстанавливаем пару «прогноз и факт», а не по тому, на какой позиции запись оказалась после сортировки.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Назначение\u003c/th>\n  \u003cth>Период\u003c/th>\n  \u003cth>Часов\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Обучение\u003c/td>\n  \u003ctd>Январь 2011 – апрель 2012\u003c/td>\n  \u003ctd>11 539\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Выбор\u003c/td>\n  \u003ctd>Май – август 2012\u003c/td>\n  \u003ctd>2952\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cpre>\u003ccode>assert train[&quot;timestamp&quot;].max() &lt; valid[&quot;timestamp&quot;].min()\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему важно сохранить индекс при извлечении факта и признаков?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Прогноз и ответ должны относиться к одному часу. Порядок дат отделяет будущее, а ключ предотвращает смещение строк внутри части.\u003c/p>\n\u003cp>Мы отложили будущие часы. Теперь у нас есть право учиться по ранним. Следующий вопрос менее очевиден. Если час записан числом 18, означает ли это, что модель обязана считать его на одну единицу больше 17?\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":7,"end":12},{"title":"Две ветви обработки, два разных смысла","screen":"\u003carticle aria-label=\"Слайд 4\">\u003ch1>Две ветви обработки, два разных смысла\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Условный расчёт\u003c/th>\u003cth scope=\"col\">17:00\u003c/th>\u003cth scope=\"col\">18:00\u003c/th>\u003cth scope=\"col\">19:00\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Час как число, 50 + 10h\u003c/td>\u003ctd>220\u003c/td>\u003ctd>230\u003c/td>\u003ctd>240\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Час как категория\u003c/td>\u003ctd>220\u003c/td>\u003ctd>280\u003c/td>\u003ctd>200\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Столбцы индикаторов идут в порядке 17:00, 18:00, 19:00. Для 18:00 активна средняя координата.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какое представление допускает отдельный пик в 18:00?\u003c/p>\u003c/div>\u003c/article>","question":"Какое представление допускает отдельный пик в 18:00?","answer":"У индикатора каждого часа свой коэффициент. Единственный числовой коэффициент задаёт одинаковую прибавку за каждый следующий час.","notes":"\u003cp class=\"slide-reference\">Слайд 4 из 20\u003c/p>\u003cp>Возьмём три последовательных вечерних часа. Числовой наклон тянет прогноз каждый раз на один и тот же шаг, так устроена линейная сумма. На графике мы бы увидели три точки на одной прямой. Для отдельного пика понадобится возможность назначить каждому часу свой вклад.\u003c/p>\n\u003cp>Категория сообщает принадлежность к условию. Для трёх часов в таблице отдельные индикаторы можно записать как (1, 0, 0), (0, 1, 0) и (0, 0, 1). Активный столбец позволяет линейной модели дать каждому часу свой вклад и получить пик в 18:00. Связь между соседними часами, например 23:00 и 00:00, в таком представлении нужно задавать отдельно.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Условный расчёт\u003c/th>\n  \u003cth>17:00\u003c/th>\n  \u003cth>18:00\u003c/th>\n  \u003cth>19:00\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Час как число, 50 + 10h\u003c/td>\n  \u003ctd>220\u003c/td>\n  \u003ctd>230\u003c/td>\n  \u003ctd>240\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Час как категория\u003c/td>\n  \u003ctd>220\u003c/td>\n  \u003ctd>280\u003c/td>\n  \u003ctd>200\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Столбцы индикаторов идут в порядке 17:00, 18:00, 19:00. Для 18:00 активна средняя координата.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какое представление допускает отдельный пик в 18:00?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> У индикатора каждого часа свой коэффициент. Единственный числовой коэффициент задаёт одинаковую прибавку за каждый следующий час.\u003c/p>\n\u003cp>Представьте, что у нового часа не записан сезон, а в другом наблюдении отсутствует число. Заполнять их одним правилом неудобно. Даже смысл слова «типичный» здесь разный.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":12,"end":19},{"title":"Предобработка в коде: два конвейера","screen":"\u003carticle aria-label=\"Слайд 5\">\u003ch1>Предобработка в коде: два конвейера\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>numeric = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler())\ncategorical = make_pipeline(SimpleImputer(strategy=&quot;most_frequent&quot;),\n                            OneHotEncoder(handle_unknown=&quot;ignore&quot;))\u003c/code>\u003c/pre>\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Ветвь\u003c/th>\u003cth scope=\"col\">Работа с пропусками\u003c/th>\u003cth scope=\"col\">Следующий шаг\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Числа\u003c/td>\u003ctd>Медиана обучающего столбца\u003c/td>\u003ctd>Стандартизация\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Категории\u003c/td>\u003ctd>Самое частое значение\u003c/td>\u003ctd>Столбец-индикатор для каждой категории\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что подставить вместо пропуска, если обучающие значения равны 1, 2 и 9?\u003c/p>\u003c/div>\u003c/article>","question":"Что подставить вместо пропуска, если обучающие значения равны 1, 2 и 9?","answer":"Медиану 2. Все параметры заполнения и масштабы обучают на прежних часах и затем применяют без изменений.","notes":"\u003cp class=\"slide-reference\">Слайд 5 из 20\u003c/p>\u003cp>При пропуске отдельной ячейки нам надо решить, чем её заменить. В ряду 1, 2, 9 значение 2 лучше описывает середину по порядку, чем большое наблюдение 9. У поля сезона самого понятия числовой середины нет. Там можно взять самое частое название, если правила опыта это допускают.\u003c/p>\n\u003cp>Заполнение пропуска называют импутацией. Сначала на обучающих строках находят число или категорию, затем применяют это правило к пропуску. У числовой ветви после заполнения меняется шкала по среднему и стандартному отклонению. Пропуски в числовом столбце и сезоне специально добавили в учебную копию данных, чтобы показать эту обработку.\u003c/p>\n\u003cp>Стандартизация показывает, на сколько стандартных отклонений значение выше или ниже среднего. При среднем 10, стандартном отклонении 2 и значении 14 получаем (14 − 10) / 2 = 2. Знак «минус» у стандартизированного значения означает положение ниже среднего. Исходная величина при этом может быть положительной.\u003c/p>\n\u003cpre>\u003ccode>numeric = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler())\ncategorical = make_pipeline(SimpleImputer(strategy=&quot;most_frequent&quot;),\n                            OneHotEncoder(handle_unknown=&quot;ignore&quot;))\n\u003c/code>\u003c/pre>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Ветвь\u003c/th>\n  \u003cth>Работа с пропусками\u003c/th>\n  \u003cth>Следующий шаг\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Числа\u003c/td>\n  \u003ctd>Медиана обучающего столбца\u003c/td>\n  \u003ctd>Стандартизация\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Категории\u003c/td>\n  \u003ctd>Самое частое значение\u003c/td>\n  \u003ctd>Столбец-индикатор для каждой категории\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что подставить вместо пропуска, если обучающие значения равны 1, 2 и 9?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Медиану 2. Все параметры заполнения и масштабы обучают на прежних часах и затем применяют без изменений.\u003c/p>\n\u003cp>Каждая ветвь получит часть исходной строки. Когда выполним обе операции, понадобится снова сложить их бок о бок. Посмотрим, что произойдёт с размером таблицы.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":19,"end":25},{"title":"Как соединить числовые признаки и индикаторы категорий?","screen":"\u003carticle aria-label=\"Слайд 6\">\u003ch1>Как соединить числовые признаки и индикаторы категорий?\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>preprocessor.fit(X_train)\nrow = preprocessor.transform(X_valid.iloc[[0]])\nprint(row.shape)     # (1, 54)\u003c/code>\u003c/pre>\u003cp>Восемь исходных полей дают одно число и 53 индикатора. На час суток приходится 24 индикатора.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Означает ли число 54, что наблюдений тоже стало 54?\u003c/p>\u003c/div>\u003c/article>","question":"Означает ли число 54, что наблюдений тоже стало 54?","answer":"Строка по-прежнему описывает один час. Число столбцов выросло при кодировании категорий.","notes":"\u003cp class=\"slide-reference\">Слайд 6 из 20\u003c/p>\u003cp>Пусть ваш запрос в программе занял одну строку. Преобразователь берёт из неё нужные поля. Одно поле он возвращает числом, другое разворачивает в целый ряд ответов «да» или «нет». Меняется число столбцов, а число объектов остаётся прежним.\u003c/p>\n\u003cp>\u003ccode>ColumnTransformer\u003c/code> направляет каждый выбранный столбец в свою ветвь. После обработки он ставит выходы рядом и сохраняет соответствие строк. Для одного переданного часа число наблюдений остаётся единицей. \u003ccode>iloc[[0]]\u003c/code> берёт первую строку вместе с формой таблицы, поэтому преобразователь получает матрицу из одной строки.\u003c/p>\n\u003cp>После преобразования под одной строкой можно подписать её исходный час. Здесь 54 = 1 + 53. Из 53 индикаторов 24 описывают час, а 29 пришли из остальных категориальных полей.\u003c/p>\n\u003cpre>\u003ccode>preprocessor.fit(X_train)\nrow = preprocessor.transform(X_valid.iloc[[0]])\nprint(row.shape)     # (1, 54)\n\u003c/code>\u003c/pre>\n\u003cp>Восемь исходных полей дают одно число и 53 индикатора. На час суток приходится 24 индикатора.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Означает ли число 54, что наблюдений тоже стало 54?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Строка по-прежнему описывает один час. Число столбцов выросло при кодировании категорий.\u003c/p>\n\u003cp>Теперь у каждого подготовленного столбца есть своё место. Регрессия сможет связать с ним коэффициент. Проведём через эти коэффициенты один час и выясним, где требовался известный спрос.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":25,"end":31},{"title":"Линейная модель внутри общего конвейера","screen":"\u003carticle aria-label=\"Слайд 7\">\u003ch1>Линейная модель внутри общего конвейера\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>model = Pipeline([(&quot;preprocess&quot;, preprocessor),\n                  (&quot;regression&quot;, LinearRegression())])\nmodel.fit(X_train, y_train)\nprediction = model.predict(X_valid)\u003c/code>\u003c/pre>\u003cp>Прогноз равен сумме вкладов обработанных признаков и свободного члена.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что получит диспетчер на 2952 проверочных часах?\u003c/p>\u003c/div>\u003c/article>","question":"Что получит диспетчер на 2952 проверочных часах?","answer":"По одному числу на каждый час. Прогноз может быть дробным, а отрицательное значение потребует предметного решения.","notes":"\u003cp class=\"slide-reference\">Слайд 7 из 20\u003c/p>\u003cp>Думайте о прогнозе как о сумме вкладов по одной строке. Можно прочитать свободный член, найти активные индикаторы и прибавить вклады числовых полей. Конкретные коэффициенты получены по ранним часам, но сама форма расчёта уже видна из этой цепочки.\u003c/p>\n\u003cp>Регрессия предсказывает число. Свободный член модели задаёт постоянную добавку. Каждый обработанный признак умножается на свой коэффициент. Например, у часа 18:00 из 24 часовых индикаторов включён только один. Вклад остальных часовых индикаторов равен нулю.\u003c/p>\n\u003cp>Известный спрос передаём аргументом \u003ccode>y_train\u003c/code> при обучении. Вызов \u003ccode>fit\u003c/code> обучает обработку и подбирает коэффициенты регрессии по сумме квадратов ошибок. Вызов \u003ccode>predict\u003c/code> применяет сохранённые правила к каждому новому часу. Для оценки этих ответов по средней абсолютной ошибке потребуются известные факты и ключи часов.\u003c/p>\n\u003cp>Дробное число выражает оценку спроса. Округление и распределение запасов выполняют по отдельному правилу диспетчера. Проверяйте это правило на тех же часах, если хотите оценить эффект решения.\u003c/p>\n\u003cp>На входе вычисления один ряд признаков. На выходе одно число в арендах за час. Отдельно в журнале прогноза запишем, к какому часу относится это число.\u003c/p>\n\u003cpre>\u003ccode>model = Pipeline([(&quot;preprocess&quot;, preprocessor),\n                  (&quot;regression&quot;, LinearRegression())])\nmodel.fit(X_train, y_train)\nprediction = model.predict(X_valid)\n\u003c/code>\u003c/pre>\n\u003cp>Прогноз равен сумме вкладов обработанных признаков и свободного члена.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что получит диспетчер на 2952 проверочных часах?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> По одному числу на каждый час. Прогноз может быть дробным, а отрицательное значение потребует предметного решения.\u003c/p>\n\u003cp>Прежде чем радоваться новому расчёту, спросим, выигрывает ли он у простого правила. Диспетчер ведь может начать с одного числа, которое знает по истории, и обойтись без всей только что собранной схемы.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":31,"end":36},{"title":"Базовая модель задаёт минимальный ориентир","screen":"\u003carticle aria-label=\"Слайд 8\">\u003ch1>Базовая модель задаёт минимальный ориентир\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>baseline = DummyRegressor(strategy=&quot;median&quot;)\nbaseline.fit(X_train, y_train)\nbase_prediction = baseline.predict(X_valid)\u003c/code>\u003c/pre>\u003cp>Учебный ряд спроса: 10, 11, 100 аренд за час.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую константу выбрали бы для ряда 10, 11, 100 при оценке по среднему модулю ошибки?\u003c/p>\u003c/div>\u003c/article>","question":"Какую константу выбрали бы для ряда 10, 11, 100 при оценке по среднему модулю ошибки?","answer":"Медиану 11. В данных курса медиана обучающих часов равна 116 арендам. Ориентир предсказывает 116 на каждом новом часу.","notes":"\u003cp class=\"slide-reference\">Слайд 8 из 20\u003c/p>\u003cp>Возьмём три наблюдавшихся часа и одно постоянное число для них. Большой всплеск 100 потянет среднее заметно вверх. При ошибке по модулю важно, сколько часов лежит с каждой стороны выбранной константы. Попробуем на пальцах сравнить сумму промахов для нескольких простых ответов.\u003c/p>\n\u003cp>Сравним три постоянных прогноза для условного ряда 10, 11, 100. У прогноза 10 сумма 91, у прогноза 11 сумма 90, у прогноза 100 сумма 179. Среднее этого ряда равно 40⅓ и сильнее сдвигается к редкому большому значению. Постоянный прогноз выбираем по обучающим фактам, чтобы он был доступен на будущих часах.\u003c/p>\n\u003cp>При ответе 11 модули ошибок равны 1, 0 и 89. Их сумма 90. С ответом 10 сумма 91, с ответом 100 сумма 179. Поэтому из этих трёх констант выгодна 11.\u003c/p>\n\u003cpre>\u003ccode>baseline = DummyRegressor(strategy=&quot;median&quot;)\nbaseline.fit(X_train, y_train)\nbase_prediction = baseline.predict(X_valid)\n\u003c/code>\u003c/pre>\n\u003cp>Учебный ряд спроса: 10, 11, 100 аренд за час.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую константу выбрали бы для ряда 10, 11, 100 при оценке по среднему модулю ошибки?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Медиану 11. В данных курса медиана обучающих часов равна 116 арендам. Ориентир предсказывает 116 на каждом новом часу.\u003c/p>\n\u003cp>Когда ориентир задан, сравнение моделей становится предметным. Осталось договориться, как превратить несколько разнонаправленных отклонений в одну меру. Начнём с таблицы, где известен каждый расчёт.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":36,"end":41},{"title":"Две меры ошибки на трёх наблюдениях","screen":"\u003carticle aria-label=\"Слайд 9\">\u003ch1>Две меры ошибки на трёх наблюдениях\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Факт\u003c/th>\u003cth scope=\"col\">Прогноз\u003c/th>\u003cth scope=\"col\">Ошибка\u003c/th>\u003cth scope=\"col\">Модуль\u003c/th>\u003cth scope=\"col\">Квадрат\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>10\u003c/td>\u003ctd>8\u003c/td>\u003ctd>−2\u003c/td>\u003ctd>2\u003c/td>\u003ctd>4\u003c/td>\u003c/tr>\u003ctr>\u003ctd>20\u003c/td>\u003ctd>20\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>30\u003c/td>\u003ctd>36\u003c/td>\u003ctd>+6\u003c/td>\u003ctd>6\u003c/td>\u003ctd>36\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Чему равны средняя абсолютная ошибка и корень из средней квадратичной ошибки?\u003c/p>\u003c/div>\u003c/article>","question":"Чему равны средняя абсолютная ошибка и корень из средней квадратичной ошибки?","answer":"MAE = (2 + 0 + 6) / 3 ≈ 2,67. RMSE = √((4 + 0 + 36) / 3) ≈ 3,65. Обе величины выражены в арендах за час.","notes":"\u003cp class=\"slide-reference\">Слайд 9 из 20\u003c/p>\u003cp>У факта 10 прогноз 8. Мы недооценили спрос, поэтому записываем −2. У факта 30 прогноз 36, значит, уже переоценили на 6. Если сложить ошибки со знаками, часть расхождений погасится. Спрятать таким способом промахи легко, поэтому для размера ошибки используем модуль или квадрат.\u003c/p>\n\u003cp>MAE, или средняя абсолютная ошибка, усредняет модули ошибок. RMSE, или корень из средней квадратичной ошибки, сначала усредняет квадраты ошибок и только потом извлекает корень. Квадрат ошибки +6 равен 36. Это в девять раз больше вклада ошибки −2, квадрат которой равен 4. При взятии модуля отношение равно трём. Знак теряется в обеих мерах.\u003c/p>\n\u003cp>Средняя абсолютная ошибка, MAE, усредняет модули. В RMSE из среднего квадратов берём квадратный корень. Квадраты имеют квадратные единицы, а корень возвращает итог к исходной единице, арендам за час.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Факт\u003c/th>\n  \u003cth>Прогноз\u003c/th>\n  \u003cth>Ошибка\u003c/th>\n  \u003cth>Модуль\u003c/th>\n  \u003cth>Квадрат\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>10\u003c/td>\n  \u003ctd>8\u003c/td>\n  \u003ctd>−2\u003c/td>\n  \u003ctd>2\u003c/td>\n  \u003ctd>4\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>20\u003c/td>\n  \u003ctd>20\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>30\u003c/td>\n  \u003ctd>36\u003c/td>\n  \u003ctd>+6\u003c/td>\n  \u003ctd>6\u003c/td>\n  \u003ctd>36\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Чему равны средняя абсолютная ошибка и корень из средней квадратичной ошибки?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> MAE = (2 + 0 + 6) / 3 ≈ 2,67. RMSE = √((4 + 0 + 36) / 3) ≈ 3,65. Обе величины выражены в арендах за час.\u003c/p>\n\u003cp>Сама формула пока не говорит, какую метрику выбрать диспетчеру. Поставим отдельный опыт на четырёх утренних часах. У двух прогнозов будут те же восемь аренд суммарного абсолютного промаха. У одного промахи распределятся, а у другого все восемь придутся на час пик.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":41,"end":46},{"title":"У двух прогнозов одинаковая средняя ошибка","screen":"\u003carticle aria-label=\"Слайд 10\">\u003ch1>У двух прогнозов одинаковая средняя ошибка\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Ошибка прогноза\u003c/th>\u003cth scope=\"col\">06:00\u003c/th>\u003cth scope=\"col\">07:00\u003c/th>\u003cth scope=\"col\">08:00\u003c/th>\u003cth scope=\"col\">09:00\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Вариант А\u003c/td>\u003ctd>−2\u003c/td>\u003ctd>+2\u003c/td>\u003ctd>−2\u003c/td>\u003ctd>+2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Вариант Б\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003ctd>−8\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Цена единицы нехватки 3, излишка 1.\u003c/p>\u003cdiv class=\"lesson-steps\">\u003cdiv class=\"step-cards\" aria-live=\"polite\">\u003cdiv class=\"step-card\">\u003cp class=\"step-title\">1. Вариант А\u003c/p>\u003cp>MAE 2, RMSE 2. Нехватка 4, избыток 4. Стоимость 16.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">2. Вариант Б с ошибкой −8\u003c/p>\u003cp>MAE 2, RMSE 4. Нехватка 8, избыток 0. Стоимость 24.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">3. Вариант Б с ошибкой +8\u003c/p>\u003cp>MAE 2, RMSE 4. Нехватка 0, избыток 8. Стоимость 8.\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"step-controls\">\u003cbutton type=\"button\" class=\"step-prev\" disabled>← Предыдущий этап\u003c/button>\u003cspan class=\"step-number\">Этап 1 из 3\u003c/span>\u003cbutton type=\"button\" class=\"step-next\">Следующий этап →\u003c/button>\u003c/div>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Средний модуль равен двум в обоих случаях. Где диспетчеру не хватит больше всего велосипедов?\u003c/p>\u003c/div>\u003c/article>","question":"Средний модуль равен двум в обоих случаях. Где диспетчеру не хватит больше всего велосипедов?","answer":"В 08:00 у варианта Б дефицит восемь. Квадрат придаёт этому промаху больший вес. Смена знака сохранит обе метрики, но превратит нехватку в избыток.","notes":"\u003cp class=\"slide-reference\">Слайд 10 из 20\u003c/p>\u003cp>В таблице за четыре часа у варианта А понемногу не сходится везде, а у Б весь промах собран в восемь утра. У обоих вариантов одинаковая сумма модулей ошибок, 8. Вопрос для диспетчера связан со знаком ошибки именно в утренний час.\u003c/p>\n\u003cp>Для утреннего опыта предположим, что диспетчер выделяет один велосипед на каждую предсказанную аренду. Тогда при ошибке −8 не хватит восьми велосипедов, а при +8 восемь останутся лишними. Обе метрики сохраняются, потому что теряют знак.\u003c/p>\n\u003cp>Добавим условие для обсуждения. Пусть нехватка одного велосипеда обходится в 3 условные единицы, а излишек в 1. Для варианта А стоимость равна 4 · 3 + 4 · 1 = 16. Для Б промах −8 стоит 24, а +8 стоит 8. Какую метрику вы оставите для сравнения прогнозов? Какое отдельное правило предложите для решения о запасе?\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Ошибка прогноза\u003c/th>\n  \u003cth>06:00\u003c/th>\n  \u003cth>07:00\u003c/th>\n  \u003cth>08:00\u003c/th>\n  \u003cth>09:00\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Вариант А\u003c/td>\n  \u003ctd>−2\u003c/td>\n  \u003ctd>+2\u003c/td>\n  \u003ctd>−2\u003c/td>\n  \u003ctd>+2\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Вариант Б\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>−8\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Цена единицы нехватки 3, излишка 1.\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Вариант А.\u003c/strong> MAE 2, RMSE 2. Нехватка 4, избыток 4. Стоимость 16.\u003c/li>\n\u003cli>\u003cstrong>Вариант Б с ошибкой −8.\u003c/strong> MAE 2, RMSE 4. Нехватка 8, избыток 0. Стоимость 24.\u003c/li>\n\u003cli>\u003cstrong>Вариант Б с ошибкой +8.\u003c/strong> MAE 2, RMSE 4. Нехватка 0, избыток 8. Стоимость 8.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Средний модуль равен двум в обоих случаях. Где диспетчеру не хватит больше всего велосипедов?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> В 08:00 у варианта Б дефицит восемь. Квадрат придаёт этому промаху больший вес. Смена знака сохранит обе метрики, но превратит нехватку в избыток.\u003c/p>\n\u003ch3>Один промах в час пик\u003c/h3>\n\u003cp>В трёх из четырёх часов у Б вообще нет ошибки. Увеличим единственный промах в восемь утра с восьми до двенадцати аренд. До переключения прикиньте, что делится на четыре в каждой формуле.\u003c/p>\n\u003cp>Сумма модулей стала равна 12, а сумма квадратов 144. Средний модуль вырастет с 2 до 3, корень из среднего квадрата с 4 до 6. Сравним теперь −8 и +8. Обе меры вернутся к 2 и 4. Скажите от лица диспетчера, что делать с запасом в одном случае и в другом.\u003c/p>\n\u003cp>Тот же прогноз можно превратить в другой план, если добавить резерв. Для этого заранее назначим цену недостачи и избытка.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":46,"end":56},{"title":"Как выбрать резерв перед пиком?","screen":"\u003carticle aria-label=\"Слайд 11\">\u003ch1>Как выбрать резерв перед пиком?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Час\u003c/th>\u003cth scope=\"col\">Прогноз, аренд\u003c/th>\u003cth scope=\"col\">Факт, аренд\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>08:00\u003c/td>\u003ctd>90\u003c/td>\u003ctd>105\u003c/td>\u003c/tr>\u003ctr>\u003ctd>09:00\u003c/td>\u003ctd>100\u003c/td>\u003ctd>100\u003c/td>\u003c/tr>\u003ctr>\u003ctd>10:00\u003c/td>\u003ctd>110\u003c/td>\u003ctd>95\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>В учебном расчёте единица нехватки стоит 3, единица избытка стоит 1. Резерв одинаков для всех трёх часов.\u003c/p>\u003cbutton id=\"activity-open\" class=\"primary\" aria-haspopup=\"dialog\">Открыть опыт на этом слайде\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как изменится стоимость, если увеличить резерв с 10 до 15 единиц? Что случится при 20?\u003c/p>\u003c/div>\u003c/article>","question":"Как изменится стоимость, если увеличить резерв с 10 до 15 единиц? Что случится при 20?","answer":"При 10 получим 5 единиц нехватки и 35 избытка, стоимость 50. При 15 останется 45 единиц избытка, стоимость 45. При 20 избыток вырастет до 60, стоимость станет выше.","notes":"\u003cp class=\"slide-reference\">Слайд 11 из 20\u003c/p>\u003cp>Числа 90, 100 и 110 задают прогноз до решения диспетчера. При резерве 5 рабочий объём становится 95, 105 и 115. Первый час даёт нехватку 10, два следующих дают избыток 5 и 20. Поэтому стоимость равна 3 × 10 + 25 = 55. На одной строке нехватка и избыток одновременно положительными быть не могут.\u003c/p>\n\u003cp>Для плана p, факта y и резерва r возьмём ошибку e = p + r − y. Нехватка равна max(−e, 0), избыток max(e, 0). Если развернуть знак ошибки, два аргумента поменяются местами. В 08:00 для резерва 5 получаем 95 − 105 = −10; этот час добавил 30 единиц стоимости.\u003c/p>\n\u003cp>Сравним два соседних значения, 10 и 15, а затем 20. Дополнительный запас помогал до тех пор, пока компенсировал нехватку достаточно сильно. Эта таблица показывает механизм. В задаче на настоящих данных резерв подбирается на известных часах, а его стоимость затем проверяется на новых.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Час\u003c/th>\n  \u003cth>Прогноз, аренд\u003c/th>\n  \u003cth>Факт, аренд\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>08:00\u003c/td>\n  \u003ctd>90\u003c/td>\n  \u003ctd>105\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>09:00\u003c/td>\n  \u003ctd>100\u003c/td>\n  \u003ctd>100\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>10:00\u003c/td>\n  \u003ctd>110\u003c/td>\n  \u003ctd>95\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>В учебном расчёте единица нехватки стоит 3, единица избытка стоит 1. Резерв одинаков для всех трёх часов.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как изменится стоимость, если увеличить резерв с 10 до 15 единиц? Что случится при 20?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> При 10 получим 5 единиц нехватки и 35 избытка, стоимость 50. При 15 останется 45 единиц избытка, стоимость 45. При 20 избыток вырастет до 60, стоимость станет выше.\u003c/p>\n\u003cp>Диспетчер читает стоимость по своему условию. Теперь посмотрим, как общая регрессионная метрика сопоставляет ошибку с разбросом спроса.\u003c/p>\n","kind":"practice","activity":true,"work":"","start":56,"end":64},{"title":"R² сравнивает квадратичную ошибку с разбросом","screen":"\u003carticle aria-label=\"Слайд 12\">\u003ch1>R² сравнивает квадратичную ошибку с разбросом\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>R² = 1 − Σ(факт − прогноз)² / Σ(факт − средний факт)²\u003c/p>\u003cp>В условном примере сумма квадратов ошибок равна 40, разброс фактов вокруг среднего равен 200.\u003c/p>\u003cp>Факты: 10, 20, 30. Прогнозы: 8, 20, 36. Средний факт: 20.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что означает значение ниже нуля?\u003c/p>\u003c/div>\u003c/article>","question":"Что означает значение ниже нуля?","answer":"Для этих строк R² = 1 − 40 / 200 = 0,8. Если ошибка больше разброса вокруг среднего, значение становится отрицательным.","notes":"\u003cp class=\"slide-reference\">Слайд 12 из 20\u003c/p>\u003cp>С двумя мерами в арендах уже можно обсуждать размер промаха. Но у проверяемых часов может быть разный разброс спроса. На ровном отрезке ошибка 20 значит одно, на очень переменном другое. Коэффициент R² сравнивает сумму квадратов ошибок с колебаниями самого проверочного факта.\u003c/p>\n\u003cp>Коэффициент детерминации R² использует две суммы. Числитель показывает квадраты расхождений между фактами и прогнозами. Знаменатель показывает разброс проверочных фактов вокруг их среднего. Для ряда 10, 20, 30 среднее равно 20. Суммируем квадраты разностей 10 − 20, 20 − 20 и 30 − 20. Получается 200. Для прогнозов 8, 20, 36 сумма квадратов ошибок равна 40. Подставляем обе суммы и получаем 0,8.\u003c/p>\n\u003cp>При точном прогнозе числитель равен нулю и R² равен единице. Если модель всегда возвращала бы 20, числитель совпал бы со знаменателем и R² стал бы нулём. Что получится у постоянного прогноза 0? Сумма квадратов равна 1400, поэтому R² = −6. Отрицательное значение означает, что сумма квадратов ошибок больше разброса вокруг среднего факта. R² измеряется без единиц и не выражает долю правильно угаданных аренд.\u003c/p>\n\u003cp>Медианный ориентир запоминает одну константу по обучению. Среднее проверочных фактов входит только в расчёт R². Для постоянной цели знаменатель формулы обращается в ноль. Обычная интерпретация через разброс требует различающихся фактов.\u003c/p>\n\u003cp>R² = 1 − Σ(факт − прогноз)² / Σ(факт − средний факт)²\u003c/p>\n\u003cp>В условном примере сумма квадратов ошибок равна 40, разброс фактов вокруг среднего равен 200.\u003c/p>\n\u003cp>Факты: 10, 20, 30. Прогнозы: 8, 20, 36. Средний факт: 20.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что означает значение ниже нуля?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Для этих строк R² = 1 − 40 / 200 = 0,8. Если ошибка больше разброса вокруг среднего, значение становится отрицательным.\u003c/p>\n\u003cp>После перерыва оставим общие метрики и посмотрим, что они скрывают в отдельных вечерних часах.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":64,"end":70},{"title":"Перерыв","screen":"\u003carticle aria-label=\"Слайд 13\">\u003ch1>Перерыв\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Возвращаемся через 10 минут.\u003c/p>\u003c/div>\u003c/article>","question":"Что понадобится после перерыва?","answer":"Выбранное окно и список ошибок с известным знаком.","notes":"\u003cp class=\"slide-reference\">Слайд 13 из 20\u003c/p>\u003cp>Увидимся через десять минут. После паузы разберём конкретные часы, в которых прогноз оказался ниже факта.\u003c/p>\n\u003cp>Возвращаемся через 10 минут.\u003c/p>\n\u003cp>Прочитаем несколько реальных промахов и уточним, какую информацию даёт их группировка по часам.\u003c/p>\n","kind":"break","activity":false,"work":"","start":70,"end":80},{"title":"Пять крупнейших ошибок: что скрывает среднее","screen":"\u003carticle aria-label=\"Слайд 14\">\u003ch1>Пять крупнейших ошибок: что скрывает среднее\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Дата и час 2012 года\u003c/th>\u003cth scope=\"col\">Факт\u003c/th>\u003cth scope=\"col\">Прогноз\u003c/th>\u003cth scope=\"col\">Прогноз минус факт\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>23 августа, 18:00\u003c/td>\u003ctd>941\u003c/td>\u003ctd>488,1\u003c/td>\u003ctd>−452,9\u003c/td>\u003c/tr>\u003ctr>\u003ctd>1 августа, 18:00\u003c/td>\u003ctd>891\u003c/td>\u003ctd>480,2\u003c/td>\u003ctd>−410,8\u003c/td>\u003c/tr>\u003ctr>\u003ctd>16 августа, 17:00\u003c/td>\u003ctd>897\u003c/td>\u003ctd>490,1\u003c/td>\u003ctd>−406,9\u003c/td>\u003c/tr>\u003ctr>\u003ctd>25 июля, 18:00\u003c/td>\u003ctd>891\u003c/td>\u003ctd>484,2\u003c/td>\u003ctd>−406,8\u003c/td>\u003c/tr>\u003ctr>\u003ctd>25 июля, 17:00\u003c/td>\u003ctd>913\u003c/td>\u003ctd>512,3\u003c/td>\u003ctd>−400,7\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какое наблюдение общее для пяти строк? Как проверить его и на остальных часах?\u003c/p>\u003c/div>\u003c/article>","question":"Какое наблюдение общее для пяти строк? Как проверить его и на остальных часах?","answer":"Все пять крупнейших ошибок пришлись на недооценку в вечерний рабочий час. Сравните распределения остатков для всех таких часов и для остальных.","notes":"\u003cp class=\"slide-reference\">Слайд 14 из 20\u003c/p>\u003cp>Откроем сохранённые ошибки, как журнал инцидентов. Начнём со строки 23 августа. При факте 941 прогноз 488,1 составил примерно 52 % наблюдённого спроса. В соседних строках тоже повторяются вечерние часы. Это повод сформулировать догадку, которую можно проверять.\u003c/p>\n\u003cp>В сохранённом расчёте на 2952 строках MAE медианного ориентира около 206,9 аренды, линейной модели около 116,9. Это один итог по всем часам. Отсортируем ошибки по модулю. Например, 23 августа модель дала 488,1 при факте 941. Знак остатка отрицательный, значит спрос был недооценён на 452,9 аренды. Причину вечерних недооценок проверяйте отдельно на всех вечерних рабочих часах и сопоставимых группах.\u003c/p>\n\u003cp>Для проверки догадки заранее выпишите, какие часы считаете вечерними и какие дни рабочими. Затем для каждой из двух групп назовите объём, долю недооценок и среднюю абсолютную ошибку. Пять строк выбраны за величину промаха, поэтому подсчитать по ним долю вечерних недооценок во всём периоде нельзя.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Дата и час 2012 года\u003c/th>\n  \u003cth>Факт\u003c/th>\n  \u003cth>Прогноз\u003c/th>\n  \u003cth>Прогноз минус факт\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>23 августа, 18:00\u003c/td>\n  \u003ctd>941\u003c/td>\n  \u003ctd>488,1\u003c/td>\n  \u003ctd>−452,9\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>1 августа, 18:00\u003c/td>\n  \u003ctd>891\u003c/td>\n  \u003ctd>480,2\u003c/td>\n  \u003ctd>−410,8\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>16 августа, 17:00\u003c/td>\n  \u003ctd>897\u003c/td>\n  \u003ctd>490,1\u003c/td>\n  \u003ctd>−406,9\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>25 июля, 18:00\u003c/td>\n  \u003ctd>891\u003c/td>\n  \u003ctd>484,2\u003c/td>\n  \u003ctd>−406,8\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>25 июля, 17:00\u003c/td>\n  \u003ctd>913\u003c/td>\n  \u003ctd>512,3\u003c/td>\n  \u003ctd>−400,7\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какое наблюдение общее для пяти строк? Как проверить его и на остальных часах?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Все пять крупнейших ошибок пришлись на недооценку в вечерний рабочий час. Сравните распределения остатков для всех таких часов и для остальных.\u003c/p>\n\u003cp>Прежде чем обобщать пять строк, потренируемся задавать окно и считать нехватку на всех его часах.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":80,"end":88},{"title":"Сколько часов действительно было с нехваткой?","screen":"\u003carticle aria-label=\"Слайд 15\">\u003ch1>Сколько часов действительно было с нехваткой?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Час\u003c/th>\u003cth scope=\"col\">Факт\u003c/th>\u003cth scope=\"col\">План без резерва\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>08:00\u003c/td>\u003ctd>120\u003c/td>\u003ctd>105\u003c/td>\u003c/tr>\u003ctr>\u003ctd>09:00\u003c/td>\u003ctd>95\u003c/td>\u003ctd>100\u003c/td>\u003c/tr>\u003ctr>\u003ctd>10:00\u003c/td>\u003ctd>110\u003c/td>\u003ctd>105\u003c/td>\u003c/tr>\u003ctr>\u003ctd>16:00\u003c/td>\u003ctd>115\u003c/td>\u003ctd>120\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Раннее окно: 08:00–10:59. Считаем число часов с нехваткой и её сумму.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую долю ранних часов составили часы с нехваткой? Включать ли 16:00 в знаменатель?\u003c/p>\u003c/div>\u003c/article>","question":"Какую долю ранних часов составили часы с нехваткой? Включать ли 16:00 в знаменатель?","answer":"Два из трёх ранних часов, 08:00 и 10:00. Суммарная нехватка 20 аренд, средняя по всем ранним часам 20/3. Час 16:00 находится вне заданного окна.","notes":"\u003cp class=\"slide-reference\">Слайд 15 из 20\u003c/p>\u003cp>Запишем рядом две дроби, 2/3 и 20/3. У доли нет единицы измерения, а средняя нехватка выражена в арендах за час. Одна мера показывает, как часто встречалась проблема, другая говорит, сколько арендам она бы мешала в среднем по всему окну в принятой учебной модели.\u003c/p>\n\u003cp>Если взять только часы с нехваткой, получится 20/2 = 10 аренд. Такой результат тоже осмыслен, если заранее спрошено, насколько серьёзным был уже возникший дефицит. Усреднять нужно по тому набору строк, о котором потом произносится вывод.\u003c/p>\n\u003cp>Добавим 09:00 другого дня, когда прогноз в точности совпал с фактом. Остальные строки сохраняются. Сумма 20 сохранится, доля станет 2/4, средняя нехватка по окну упадёт до 5. Среднее по часам с нехваткой останется 10.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Час\u003c/th>\n  \u003cth>Факт\u003c/th>\n  \u003cth>План без резерва\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>08:00\u003c/td>\n  \u003ctd>120\u003c/td>\n  \u003ctd>105\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>09:00\u003c/td>\n  \u003ctd>95\u003c/td>\n  \u003ctd>100\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>10:00\u003c/td>\n  \u003ctd>110\u003c/td>\n  \u003ctd>105\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>16:00\u003c/td>\n  \u003ctd>115\u003c/td>\n  \u003ctd>120\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Раннее окно: 08:00–10:59. Считаем число часов с нехваткой и её сумму.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую долю ранних часов составили часы с нехваткой? Включать ли 16:00 в знаменатель?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Два из трёх ранних часов, 08:00 и 10:00. Суммарная нехватка 20 аренд, средняя по всем ранним часам 20/3. Час 16:00 находится вне заданного окна.\u003c/p>\n\u003cp>Чтобы передать отчёт, нам нужно уметь восстановить прогнозы для тех же часов. Сохраним преобразования и модель одной цепочкой.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":88,"end":95},{"title":"Сохраняем весь конвейер и проверяем загрузку","screen":"\u003carticle aria-label=\"Слайд 16\">\u003ch1>Сохраняем весь конвейер и проверяем загрузку\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>joblib.dump(model, &quot;bike_pipeline.joblib&quot;)\nloaded = joblib.load(&quot;bike_pipeline.joblib&quot;)\nafter_load = loaded.predict(X_valid)\nnp.max(np.abs(prediction - after_load))    # 0.0\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему передаются и преобразования, и регрессия?\u003c/p>\u003c/div>\u003c/article>","question":"Почему передаются и преобразования, и регрессия?","answer":"Коэффициенты относятся к конкретным числовым столбцам, масштабам и категориям. Равенство проверяют на одних строках до и после загрузки.","notes":"\u003cp class=\"slide-reference\">Слайд 16 из 20\u003c/p>\u003cp>Представьте, что коэффициенты регрессии отправили коллеге, а медиану заполнения он вычислил заново по своему пакету. Тогда даже при неизменных коэффициентах какие-то входы стали бы другими. Вместе с моделью поэтому передаём уже обученную обработку.\u003c/p>\n\u003cp>\u003ccode>np.allclose\u003c/code> проверяет близость всех пар чисел с допуском. Сначала убедитесь, что сравниваются те же строки в том же порядке. Тогда сравнение проверяет воспроизведение данного расчёта при загрузке. В опыте наибольшее отклонение после загрузки оказалось равно нулю. Качество на будущих часах оценивается отдельно по известным фактам.\u003c/p>\n\u003cp>Равенство 0,0 относится к одним и тем же 2952 проверочным строкам. Оно проверяет перенос состояния конвейера. Качество на другом периоде оценивают по его фактам. Загружайте только сохранённый файл из доверенного источника.\u003c/p>\n\u003cpre>\u003ccode>joblib.dump(model, &quot;bike_pipeline.joblib&quot;)\nloaded = joblib.load(&quot;bike_pipeline.joblib&quot;)\nafter_load = loaded.predict(X_valid)\nnp.max(np.abs(prediction - after_load))    # 0.0\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему передаются и преобразования, и регрессия?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Коэффициенты относятся к конкретным числовым столбцам, масштабам и категориям. Равенство проверяют на одних строках до и после загрузки.\u003c/p>\n\u003cp>После загрузки полезно проверить не только на хорошем пакете. Оставим модель прежней, внесём в новую строку три разных нарушения и попробуем заранее предсказать реакцию конвейера.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":95,"end":100},{"title":"Пропуск значения и отсутствие столбца различаются","screen":"\u003carticle aria-label=\"Слайд 17\">\u003ch1>Пропуск значения и отсутствие столбца различаются\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Новый вход\u003c/th>\u003cth scope=\"col\">Результат в опыте\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Пропущено число дней\u003c/td>\u003ctd>Заполнитель дал прогноз 184,28\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Незнакомая категория сезона\u003c/td>\u003ctd>Прогноз 185,94\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Удалён столбец числа дней\u003c/td>\u003ctd>Ошибка схемы входа\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">В каком случае значение можно восстановить правилом, выученным по обучению?\u003c/p>\u003c/div>\u003c/article>","question":"В каком случае значение можно восстановить правилом, выученным по обучению?","answer":"Для пропуска внутри числового столбца сохранена медиана. Обязательный столбец сам должен присутствовать во входной схеме.","notes":"\u003cp class=\"slide-reference\">Слайд 17 из 20\u003c/p>\u003cp>Разберём пропуск на языке таблицы. Сначала столбец присутствует, но одна ячейка пуста. Затем ячейка заполнена новым названием. Наконец, исчезла целая колонка. Все три случая выглядят как «данные не такие», но вход у программы в каждом из них устроен по-своему.\u003c/p>\n\u003cp>Сравним три отдельных изменения одного и того же входа. В первом случае оставьте обязательный столбец числа дней и замените только значение на пропуск. Числовой заполнитель использует сохранённую медиану. В опыте получен прогноз 184,28 аренды. Для второго случая оставьте все поля и введите \u003ccode>season_unknown\u003c/code>. Кодировщик встретит незнакомое значение сезона, обнулит этот блок индикаторов и вернёт прогноз 185,94 аренды.\u003c/p>\n\u003cp>В третьем случае уберите столбец \u003ccode>days_since_start\u003c/code>. Схема сообщит, какого поля не хватает, и расчёт не запустится. Какая из трёх ситуаций связана с наполнением ячейки, какая со словарём, а какая с формой входной таблицы. Два полученных прогноза показывают, что настройка позволила обработать вход. Качество каждого такого прогноза проверяют по факту.\u003c/p>\n\u003cp>При пропуске ячейки название поля и его место сохраняются. Модель может применить известное правило заполнения. Когда поля нет вообще, программа сообщает об ошибке входа.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Новый вход\u003c/th>\n  \u003cth>Результат в опыте\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Пропущено число дней\u003c/td>\n  \u003ctd>Заполнитель дал прогноз 184,28\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Незнакомая категория сезона\u003c/td>\n  \u003ctd>Прогноз 185,94\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Удалён столбец числа дней\u003c/td>\n  \u003ctd>Ошибка схемы входа\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> В каком случае значение можно восстановить правилом, выученным по обучению?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Для пропуска внутри числового столбца сохранена медиана. Обязательный столбец сам должен присутствовать во входной схеме.\u003c/p>\n\u003cp>Первые два случая могут вернуть число. Отдельно проследим, почему новый сезон не меняет размер входа линейной модели и что именно сохраняется из остальной строки.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":100,"end":107},{"title":"Как проверить незнакомую категорию?","screen":"\u003carticle aria-label=\"Слайд 18\">\u003ch1>Как проверить незнакомую категорию?\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Условный блок [зима, весна, лето, осень]. Весна → [0, 1, 0, 0]. Новый сезон → [0, 0, 0, 0].\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если появился новый сезон, какие столбцы получит регрессия?\u003c/p>\u003c/div>\u003c/article>","question":"Если появился новый сезон, какие столбцы получит регрессия?","answer":"При настроенном игнорировании незнакомых категорий блок индикаторов сезона заполнится нулями. Число признаков останется прежним. Проверяйте это отдельно от точности прогноза.","notes":"\u003cp class=\"slide-reference\">Слайд 18 из 20\u003c/p>\u003cp>Если блок сезона заполнен нулями, представьте прямой расчёт по коэффициентам. Сезон сейчас ничего не прибавляет. Остальные части суммы остаются, поэтому вполне может получиться осмысленное число, от которого диспетчер будет решать, сколько выделить велосипедов.\u003c/p>\n\u003cp>Нулевой блок неизвестного сезона не делает весь прогноз нулевым. Вклад могут дать рабочий день, час, месяц, числовой признак и свободный член. Сохранённые названия выходов позволяют проверить именно блок сезона. Сравнение технически корректного прогноза с фактическими арендами остаётся отдельной задачей.\u003c/p>\n\u003cp>Условный блок [зима, весна, лето, осень]. Весна → [0, 1, 0, 0]. Новый сезон → [0, 0, 0, 0].\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если появился новый сезон, какие столбцы получит регрессия?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> При настроенном игнорировании незнакомых категорий блок индикаторов сезона заполнится нулями. Число признаков останется прежним. Проверяйте это отдельно от точности прогноза.\u003c/p>\n\u003cp>Конвейер может дать прогноз для новой категории. Теперь вернёмся к цене нехватки и избытка и выясним, где останавливается рост выгодного резерва.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":107,"end":115},{"title":"Почему резерв связан с квантилем?","screen":"\u003carticle aria-label=\"Слайд 19\">\u003ch1>Почему резерв связан с квантилем?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Запись\u003c/th>\u003cth scope=\"col\">1\u003c/th>\u003cth scope=\"col\">2\u003c/th>\u003cth scope=\"col\">3\u003c/th>\u003cth scope=\"col\">4\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Факт минус исходный план\u003c/td>\u003ctd>−4\u003c/td>\u003ctd>0\u003c/td>\u003ctd>2\u003c/td>\u003ctd>8\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Резерв 2 и резерв 8 одинаково стоят на этих часах при цене нехватки 3 и избытка 1.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Почему добавление единицы резерва между 2 и 8 не меняет суммарную стоимость?\u003c/p>\u003c/div>\u003c/article>","question":"Почему добавление единицы резерва между 2 и 8 не меняет суммарную стоимость?","answer":"В трёх часах она добавляет по единице избытка, а в одном уменьшает нехватку на единицу ценой 3. Изменение стоимости равно 3 − 3 = 0.","notes":"\u003cp class=\"slide-reference\">Слайд 19 из 20\u003c/p>\u003cp>Квантиль уровня 0,75 отделяет снизу примерно три четверти распределения. В учебной задаче с постоянным резервом и ценами 3 к 1 полезен уровень 3/(3 + 1) = 0,75. Это видно без запоминания формулы. Пока нехватка возникает достаточно часто, добавление единицы чаще экономит по 3, чем расходует по 1. При трёх заполненных часах на один дефицитный эти вклады уравновешиваются.\u003c/p>\n\u003cp>В маленькой дискретной таблице минимум может достигаться на целом отрезке. На краях отрезка картина следующая. При резерве 2 сумма избытка равна 8, нехватки 6 и стоимость 26. При резерве 8 весь дефицит исчезает, а суммарный избыток 26. Можно договориться оставлять меньший резерв при равной цене, чтобы зафиксировать одно решение.\u003c/p>\n\u003cp>Если цена зависит от часа, общий уровень 0,75 уже не описывает сразу все решения. Сегодня мы ограничимся несколькими простыми резервами и сравним их честно по времени. При работе с моделью этот приём продолжается в квантильной регрессии, которая оценивает условный квантиль для входных признаков.\u003c/p>\n\u003cp>Каждая из четырёх строк входит в сумму один раз. После резерва 8 все четыре ошибки плана неотрицательны, поэтому дальше единица резерва стоит уже 4 условные единицы.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Запись\u003c/th>\n  \u003cth>1\u003c/th>\n  \u003cth>2\u003c/th>\n  \u003cth>3\u003c/th>\n  \u003cth>4\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Факт минус исходный план\u003c/td>\n  \u003ctd>−4\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>2\u003c/td>\n  \u003ctd>8\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Резерв 2 и резерв 8 одинаково стоят на этих часах при цене нехватки 3 и избытка 1.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Почему добавление единицы резерва между 2 и 8 не меняет суммарную стоимость?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> В трёх часах она добавляет по единице избытка, а в одном уменьшает нехватку на единицу ценой 3. Изменение стоимости равно 3 − 3 = 0.\u003c/p>\n\u003cp>Теперь сравним сразу две готовые модели, и каждой разрешим свой резерв. После выбора проверим их совместное решение на позднем дне.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":115,"end":120},{"title":"Микропроект. Назначить запас на утро","screen":"\u003carticle aria-label=\"Слайд 20\">\u003ch1>Микропроект. Назначить запас на утро\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Часы 08:00 · 09:00 · 16:00 · 17:00\u003c/th>\u003cth scope=\"col\">Факт, аренд\u003c/th>\u003cth scope=\"col\">Прогноз А\u003c/th>\u003cth scope=\"col\">Прогноз Б\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Ранний день\u003c/td>\u003ctd>110 · 100 · 95 · 100\u003c/td>\u003ctd>100 · 90 · 100 · 105\u003c/td>\u003ctd>110 · 85 · 95 · 100\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Поздний день\u003c/td>\u003ctd>110 · 120 · 100 · 95\u003c/td>\u003ctd>106 · 100 · 100 · 94\u003c/td>\u003ctd>107 · 107 · 99 · 97\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Проверяем резервы 0, 5, 10 и 15.\u003c/p>\u003cp>Подберите пару «модель и постоянный резерв» по минимальной суммарной стоимости. При равной стоимости берите меньший резерв, затем А. Цена нехватки 3, избытка 1.\u003c/p>\u003cbutton id=\"work-open\" aria-haspopup=\"dialog\">Открыть задание и код\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какова стоимость выбранного решения на позднем дне? Что будет, если факт позднего 09:00 поднимется со 120 до 128, пока прогноз и резерв остаются неизменными?\u003c/p>\u003c/div>\u003c/article>","question":"Какова стоимость выбранного решения на позднем дне? Что будет, если факт позднего 09:00 поднимется со 120 до 128, пока прогноз и резерв остаются неизменными?","answer":"","notes":"\u003cp class=\"slide-reference\">Слайд 20 из 20\u003c/p>\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9Cd0LDQt9C90LDRh9C40YLRjCDQt9Cw0L/QsNGBINC90LAg0YPRgtGA0L7Cuy4iIiIKCiMg0KHRgtGA0L7QutCwINGB0L7QtNC10YDQttC40YIg0YfQsNGBLCDRhNCw0LrRgiwg0L/RgNC+0LPQvdC+0Lcg0LzQvtC00LXQu9C4INCQINC4INC/0YDQvtCz0L3QvtC3INC80L7QtNC10LvQuCDQkS4KdmFsaWRhdGlvbiA9IFsKICAgICg4LCAxMTAsIDEwMCwgMTEwKSwgKDksIDEwMCwgOTAsIDg1KSwKICAgICgxNiwgOTUsIDEwMCwgOTUpLCAoMTcsIDEwMCwgMTA1LCAxMDApLApdCnRlc3QgPSBbCiAgICAoOCwgMTEwLCAxMDYsIDEwNyksICg5LCAxMjAsIDEwMCwgMTA3KSwKICAgICgxNiwgMTAwLCAxMDAsIDk5KSwgKDE3LCA5NSwgOTQsIDk3KSwKXQp0cmFuc2ZlciA9IFsoaG91ciwgMTI4IGlmIGhvdXIgPT0gOSBlbHNlIGRlbWFuZCwgYSwgYikgZm9yIGhvdXIsIGRlbWFuZCwgYSwgYiBpbiB0ZXN0XQoKcmVzZXJ2ZXMgPSAoMCwgNSwgMTAsIDE1KQptb2RlbF9jb2x1bW5zID0geyLQkCI6IDIsICLQkSI6IDN9CgoKZGVmIGF1ZGl0KHJvd3MsIG1vZGVsX2NvbHVtbiwgcmVzZXJ2ZSk6CiAgICAiIiLQktC10YDQvdGD0YLRjCDQvtGI0LjQsdC60Lgg0L/Qu9Cw0L3QsCwg0YHRg9C80LzRgyDQvdC10YXQstCw0YLQutC4LCDRgdGD0LzQvNGDINC40LfQsdGL0YLQutCwLCBNQUUg0Lgg0YHRgtC+0LjQvNC+0YHRgtGMLiIiIgogICAgcmFpc2UgTm90SW1wbGVtZW50ZWRFcnJvcigi0J/RgNC40LHQsNCy0YzRgtC1INGA0LXQt9C10YDQsiDQuiDQv9GA0L7Qs9C90L7Qt9GDINC4INC/0L7RgdGH0LjRgtCw0LnRgtC1INGB0YLQvtC40LzQvtGB0YLRjC4iKQoKCiMg0KHQvdCw0YfQsNC70LAg0LfQsNC/0L7Qu9C90LjRgtC1INGC0LDQsdC70LjRhtGDINC40Lcg0LLQvtGB0YzQvNC4INGB0YLQvtC40LzQvtGB0YLQtdC5INC90LAgdmFsaWRhdGlvbi4KIyDQn9C+0YHQu9C1INCy0YvQsdC+0YDQsCDQv9Cw0YDRiyDRgdGA0LDQstC90LjRgtC1INC10ZEg0YDQtdC30YPQu9GM0YLQsNGC0Ysg0L3QsCB0ZXN0INC4IHRyYW5zZmVyLgo=\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Отметьте две суммы, которые понадобятся диспетчеру. Проведите один час вручную через исходный прогноз, прибавление резерва и сравнение с фактом. Проговорите соглашение о знаке ошибки, прежде чем писать код.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Подготовьте функцию, которая получает четыре строки, номер столбца модели и резерв. В ней удобно сначала составить список ошибок, затем отдельно суммировать отрицательную и положительную части с \u003ccode>max\u003c/code>. Проверьте функцию на одном часе до перебора. Составьте таблицу из восьми стоимостей. По ней выберите и запишите пару. Числа позднего дня начните использовать только после этой записи.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> Для выбранной пары передайте четыре решения, указав часы и запасы. Посчитайте суммарную нехватку и избыток, стоимость и MAE плана на позднем дне. Измените факт для 09:00 и повторите вычисления. Подготовьте объяснение, почему дополнительная аренда в проблемном часу меняет стоимость на три единицы.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Обменяйтесь результатами. Проверьте, что сравнивали одинаковые часы и использовали сумму стоимости на подборе. В отчёте должны быть все восемь проверочных стоимостей, выбранная пара и два поздних расчёта. Укажите наиболее дорогой поздний час и проверьте, совпадает ли он с крупнейшей ошибкой по модулю.\u003c/p>\n\u003cp>При отрицательной нехватке проверьте порядок вычитания на плане 100 при факте 110. Если у всех резервов получилась одна таблица ошибок, проверьте, прибавляете ли вы резерв до вычитания факта. Если команда меняет правило после просмотра позднего результата, для новой проверки потребуется ещё один период.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Часы 08:00 · 09:00 · 16:00 · 17:00\u003c/th>\n  \u003cth>Факт, аренд\u003c/th>\n  \u003cth>Прогноз А\u003c/th>\n  \u003cth>Прогноз Б\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Ранний день\u003c/td>\n  \u003ctd>110 · 100 · 95 · 100\u003c/td>\n  \u003ctd>100 · 90 · 100 · 105\u003c/td>\n  \u003ctd>110 · 85 · 95 · 100\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Поздний день\u003c/td>\n  \u003ctd>110 · 120 · 100 · 95\u003c/td>\n  \u003ctd>106 · 100 · 100 · 94\u003c/td>\n  \u003ctd>107 · 107 · 99 · 97\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Проверяем резервы 0, 5, 10 и 15.\u003c/p>\n\u003cp>Подберите пару «модель и постоянный резерв» по минимальной суммарной стоимости. При равной стоимости берите меньший резерв, затем А. Цена нехватки 3, избытка 1.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какова стоимость выбранного решения на позднем дне? Что будет, если факт позднего 09:00 поднимется со 120 до 128, пока прогноз и резерв остаются неизменными?\u003c/p>\n\u003cp>Стоимость и MAE теперь относятся к явно указанному плану. Сформулируйте для диспетчера, на каком дне был принят выбор и на каком оценён запас.\u003c/p>\n","kind":"project","activity":false,"work":"\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Часы 08:00 · 09:00 · 16:00 · 17:00\u003c/th>\n  \u003cth>Факт, аренд\u003c/th>\n  \u003cth>Прогноз А\u003c/th>\n  \u003cth>Прогноз Б\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Ранний день\u003c/td>\n  \u003ctd>110 · 100 · 95 · 100\u003c/td>\n  \u003ctd>100 · 90 · 100 · 105\u003c/td>\n  \u003ctd>110 · 85 · 95 · 100\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Поздний день\u003c/td>\n  \u003ctd>110 · 120 · 100 · 95\u003c/td>\n  \u003ctd>106 · 100 · 100 · 94\u003c/td>\n  \u003ctd>107 · 107 · 99 · 97\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Проверяем резервы 0, 5, 10 и 15.\u003c/p>\n\u003cp>Подберите пару «модель и постоянный резерв» по минимальной суммарной стоимости. При равной стоимости берите меньший резерв, затем А. Цена нехватки 3, избытка 1.\u003c/p>\n\u003cp>\u003cstrong>Какова стоимость выбранного решения на позднем дне? Что будет, если факт позднего 09:00 поднимется со 120 до 128, пока прогноз и резерв остаются неизменными?\u003c/strong>\u003c/p>\n\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9Cd0LDQt9C90LDRh9C40YLRjCDQt9Cw0L/QsNGBINC90LAg0YPRgtGA0L7Cuy4iIiIKCiMg0KHRgtGA0L7QutCwINGB0L7QtNC10YDQttC40YIg0YfQsNGBLCDRhNCw0LrRgiwg0L/RgNC+0LPQvdC+0Lcg0LzQvtC00LXQu9C4INCQINC4INC/0YDQvtCz0L3QvtC3INC80L7QtNC10LvQuCDQkS4KdmFsaWRhdGlvbiA9IFsKICAgICg4LCAxMTAsIDEwMCwgMTEwKSwgKDksIDEwMCwgOTAsIDg1KSwKICAgICgxNiwgOTUsIDEwMCwgOTUpLCAoMTcsIDEwMCwgMTA1LCAxMDApLApdCnRlc3QgPSBbCiAgICAoOCwgMTEwLCAxMDYsIDEwNyksICg5LCAxMjAsIDEwMCwgMTA3KSwKICAgICgxNiwgMTAwLCAxMDAsIDk5KSwgKDE3LCA5NSwgOTQsIDk3KSwKXQp0cmFuc2ZlciA9IFsoaG91ciwgMTI4IGlmIGhvdXIgPT0gOSBlbHNlIGRlbWFuZCwgYSwgYikgZm9yIGhvdXIsIGRlbWFuZCwgYSwgYiBpbiB0ZXN0XQoKcmVzZXJ2ZXMgPSAoMCwgNSwgMTAsIDE1KQptb2RlbF9jb2x1bW5zID0geyLQkCI6IDIsICLQkSI6IDN9CgoKZGVmIGF1ZGl0KHJvd3MsIG1vZGVsX2NvbHVtbiwgcmVzZXJ2ZSk6CiAgICAiIiLQktC10YDQvdGD0YLRjCDQvtGI0LjQsdC60Lgg0L/Qu9Cw0L3QsCwg0YHRg9C80LzRgyDQvdC10YXQstCw0YLQutC4LCDRgdGD0LzQvNGDINC40LfQsdGL0YLQutCwLCBNQUUg0Lgg0YHRgtC+0LjQvNC+0YHRgtGMLiIiIgogICAgcmFpc2UgTm90SW1wbGVtZW50ZWRFcnJvcigi0J/RgNC40LHQsNCy0YzRgtC1INGA0LXQt9C10YDQsiDQuiDQv9GA0L7Qs9C90L7Qt9GDINC4INC/0L7RgdGH0LjRgtCw0LnRgtC1INGB0YLQvtC40LzQvtGB0YLRjC4iKQoKCiMg0KHQvdCw0YfQsNC70LAg0LfQsNC/0L7Qu9C90LjRgtC1INGC0LDQsdC70LjRhtGDINC40Lcg0LLQvtGB0YzQvNC4INGB0YLQvtC40LzQvtGB0YLQtdC5INC90LAgdmFsaWRhdGlvbi4KIyDQn9C+0YHQu9C1INCy0YvQsdC+0YDQsCDQv9Cw0YDRiyDRgdGA0LDQstC90LjRgtC1INC10ZEg0YDQtdC30YPQu9GM0YLQsNGC0Ysg0L3QsCB0ZXN0INC4IHRyYW5zZmVyLgo=\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Отметьте две суммы, которые понадобятся диспетчеру. Проведите один час вручную через исходный прогноз, прибавление резерва и сравнение с фактом. Проговорите соглашение о знаке ошибки, прежде чем писать код.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Подготовьте функцию, которая получает четыре строки, номер столбца модели и резерв. В ней удобно сначала составить список ошибок, затем отдельно суммировать отрицательную и положительную части с \u003ccode>max\u003c/code>. Проверьте функцию на одном часе до перебора. Составьте таблицу из восьми стоимостей. По ней выберите и запишите пару. Числа позднего дня начните использовать только после этой записи.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> Для выбранной пары передайте четыре решения, указав часы и запасы. Посчитайте суммарную нехватку и избыток, стоимость и MAE плана на позднем дне. Измените факт для 09:00 и повторите вычисления. Подготовьте объяснение, почему дополнительная аренда в проблемном часу меняет стоимость на три единицы.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Обменяйтесь результатами. Проверьте, что сравнивали одинаковые часы и использовали сумму стоимости на подборе. В отчёте должны быть все восемь проверочных стоимостей, выбранная пара и два поздних расчёта. Укажите наиболее дорогой поздний час и проверьте, совпадает ли он с крупнейшей ошибкой по модулю.\u003c/p>\n\u003cp>При отрицательной нехватке проверьте порядок вычитания на плане 100 при факте 110. Если у всех резервов получилась одна таблица ошибок, проверьте, прибавляете ли вы резерв до вычитания факта. Если команда меняет правило после просмотра позднего результата, для новой проверки потребуется ещё один период.\u003c/p>\n","start":120,"end":150}],"minutes":150}</script>
+<script>
+const experiments = new Map();
+function registerExperiment(n, build) { experiments.set(n, build); }
+// These four activities accompany the numbered classroom slides in notes_1_4.json.
+(() => {
+  const number = (value, digits = 2) => value.toLocaleString("ru-RU", {
+    maximumFractionDigits: digits
+  }).replace("-", "−");
+
+  const signed = (value, digits = 2) => (value > 0 ? "+" : "") + number(value, digits);
+  const names = (items) => items.join(", ") || "нет";
+  const resetButton = '<button type="button" data-reset>Сначала</button>';
+
+  registerExperiment(1, function (root) {
+    const clients = ["А", "Б", "В", "Г", "Д"];
+    const departed = [true, true, true, false, false];
+    const oldList = ["А", "Б", "Г"];
+    const choices = [oldList, ["Б", "В"], ["А", "Б", "В"]];
+    root.innerHTML = `
+      <p class="experiment-question">Если звонков станет меньше, могут ли два списка обнаружить поровну уходов? Кому позвонят впервые?</p>
+      <p class="experiment-conditions">Пять условных клиентов. Факт ухода известен после обзвона. Сопоставляем людей по букве в таблице.</p>
+      <div class="experiment-controls"><label>Новый список
+        <select data-input><option value="0">А, Б, Г (как прежде)</option><option value="1">Б, В</option><option value="2">А, Б, В</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const current = choices[Number(select.value)];
+      const changes = (condition) => clients.filter((id, i) => departed[i] && condition(id));
+      const gained = changes(id => current.includes(id) && !oldList.includes(id));
+      const lost = changes(id => !current.includes(id) && oldList.includes(id));
+      const hits = list => changes(id => list.includes(id)).length;
+      const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.map(cell => "<td>" + cell + "</td>").join("")}</tr>`;
+      result.innerHTML = `<table><thead><tr><th scope="col">Клиент</th>${clients.map(id => '<th scope="col">' + id + '</th>').join("")}</tr></thead>
+        <tbody>${row("Что произошло", departed.map(left => left ? "Ушёл" : "Остался"))}
+        ${row("Прежний звонок", clients.map(id => oldList.includes(id) ? "Да" : "Нет"))}
+        ${row("Новый звонок", clients.map(id => current.includes(id) ? "Да" : "Нет"))}</tbody></table>
+        <p><strong>Найденные уходы</strong> &nbsp; Было ${hits(oldList)} из 3 · Стало ${hits(current)} из 3</p>
+        <p>Впервые нашли: <strong>${names(gained)}</strong>. Потеряли из виду: <strong>${names(lost)}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "0"; draw(); });
+    draw();
+  });
+
+  registerExperiment(2, function (root) {
+    const first = [-2, 2, -2, 2];
+    root.innerHTML = `
+      <p class="experiment-question">Как изменятся две средние ошибки, если только в 08:00 диспетчер недооценит спрос ещё на четыре аренды?</p>
+      <p class="experiment-conditions">Четыре условных часа. На каждую ожидаемую аренду выделяют один велосипед. Внутри часа пополнения и повторной выдачи нет. Ошибка равна прогнозу минус факт.</p>
+      <div class="experiment-controls"><label>Ошибка прогноза Б в 08:00
+        <select data-input><option value="-8">−8 аренд</option><option value="-12">−12 аренд</option><option value="-4">−4 аренды</option><option value="0">0 аренд</option><option value="8">+8 аренд</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const peak = Number(select.value);
+      function row(label, errors) {
+        const mae = errors.reduce((sum, e) => sum + Math.abs(e), 0) / errors.length;
+        const rmse = Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / errors.length);
+        const cells = [...errors.map(e => signed(e)), number(mae), number(rmse)];
+        return `<tr><th scope="row">${label}</th>${cells.map(v => "<td>" + v + "</td>").join("")}</tr>`;
+      }
+      result.innerHTML = `<table><thead><tr><th scope="col">Прогноз</th><th scope="col">06:00</th><th scope="col">07:00</th><th scope="col">08:00</th><th scope="col">09:00</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead>
+        <tbody>${row("А", first)}${row("Б", [0, 0, peak, 0])}</tbody></table>
+        <p>Для Б средняя абсолютная ошибка (MAE) равна ${Math.abs(peak)} / 4 = <strong>${number(Math.abs(peak) / 4)}</strong>.</p>
+        <p>Корень из средней квадратической ошибки (RMSE) равен √(${peak * peak} / 4) = <strong>${number(Math.abs(peak) / 2)}</strong>.</p>
+        <p>По прогнозу Б в 08:00 <strong>${peak < 0 ? "нехватка велосипедов (" + Math.abs(peak) + " шт.)" : peak > 0 ? "избыток велосипедов (" + peak + " шт.)" : "спрос покрыт точно"}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "-8"; draw(); });
+    draw();
+  });
+
+  registerExperiment(3, function (root) {
+    const log = [
+      {day: 1, devices: ["А", "Б"]},
+      {day: 2, devices: ["А", "В"]},
+      {day: 3, devices: ["В", "Г"]}
+    ];
+    root.innerHTML = `
+      <p class="experiment-question">Вчера прибор В был новым. К какому заказу отнесём его завтрашнее измерение, если передвинем границу?</p>
+      <p class="experiment-conditions">Условный журнал, одна строка на прибор в сутки. Для обучения берём записи до конца выбранного дня, для проверки берём следующие сутки.</p>
+      <div class="experiment-controls"><label>Последний день обучения
+        <select data-input><option value="1">1 июня</option><option value="2">2 июня</option></select></label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const end = Number(select.value);
+      const known = new Set(log.filter(row => row.day <= end).flatMap(row => row.devices));
+      const test = log.find(row => row.day === end + 1);
+      const seen = test.devices.filter(id => known.has(id));
+      const fresh = test.devices.filter(id => !known.has(id));
+      const phase = day => day <= end ? "Обучение" : day === end + 1 ? "Проверка" : "Позже проверки";
+      const key = ids => ids.map(id => id + " · " + test.day + " июня").join(", ") || "нет";
+      result.innerHTML = `<table><thead><tr><th scope="col">Дата</th><th scope="col">Измеряли приборы</th><th scope="col">Часть опыта</th></tr></thead>
+        <tbody>${log.map(row => `<tr><th scope="row">${row.day} июня</th><td>${names(row.devices)}</td><td>${phase(row.day)}</td></tr>`).join("")}</tbody></table>
+        <p>К границе в обучении встретились <strong>${names([...known])}</strong>.</p>
+        <p>Следующее измерение знакомого прибора: <strong>${key(seen)}</strong> (${seen.length} из ${test.devices.length}).<br>
+        Первое измерение нового прибора: <strong>${key(fresh)}</strong> (${fresh.length} из ${test.devices.length}).</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "1"; draw(); });
+    draw();
+  });
+
+  registerExperiment(4, function (root) {
+    // Classifier fitted in the course environment with the corpus and labels below.
+    // scripts/check_classroom_cases.py uses the same vectorizer and classifier.
+    const corpus = ["claim prize", "claim gift", "order ready", "pickup ready"];
+    const coefficients = new Map(Object.entries({
+      claim: 0.46261119711098414, gift: 0.2933818223426872,
+      order: -0.2933818223426872, pickup: -0.2933818223426872,
+      prize: 0.2933818223426872, ready: -0.46261119711098414
+    }));
+    const intercept = 0;
+    const idf = new Map([...coefficients.keys()].map(word => {
+      const documents = corpus.filter(message => message.split(" ").includes(word)).length;
+      return [word, 1 + Math.log((1 + corpus.length) / (1 + documents))];
+    }));
+    root.innerHTML = `
+      <p class="experiment-question">Какая часть оценки пропадёт, если вместо знакомого слова написать выдуманное?</p>
+      <p class="experiment-conditions">Словарь и модель обучены один раз на четырёх фразах. Реклама: <i>claim prize</i>, <i>claim gift</i>. Обычные: <i>order ready</i>, <i>pickup ready</i>.</p>
+      <div class="experiment-controls"><label>Сообщение <textarea rows="2" cols="40" maxlength="80" data-input spellcheck="false" autocomplete="off">claim prize</textarea></label>
+        <button type="button" data-example="claim qzxqzx">Заменить одно слово</button>
+        <button type="button" data-example="qzxqzx">Только незнакомое</button> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const input = root.querySelector("textarea");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      if (!input.value.trim()) {
+        result.textContent = "Введите сообщение. Пустую строку в учебном конвейере отклоняем ещё до преобразования.";
+        return;
+      }
+      const tokens = input.value.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [];
+      const features = [];
+      for (const [word, weight] of coefficients) {
+        const count = tokens.filter(token => token === word).length;
+        if (count) features.push({word, weight, value: count * idf.get(word)});
+      }
+      const norm = Math.hypot(...features.map(feature => feature.value));
+      const terms = features.map(f => ({word: f.word, coordinate: f.value / norm, contribution: f.weight * f.value / norm}));
+      const score = terms.reduce((sum, term) => sum + term.contribution, intercept);
+      const detail = terms.map(term => `<b>${term.word}</b> ${number(term.coordinate, 3)}`).join(" · ");
+      const sum = terms.map(term => signed(term.contribution, 3)).join(" ");
+      result.innerHTML = `<p>Ненулевых признаков: <strong>${terms.length}</strong> из ${coefficients.size}. ${detail || "Все координаты равны нулю."}</p>
+        <p>Свободный член и вклады слов: <strong>0 ${sum}</strong>.<br>Итоговая оценка с округлением до тысячных: <strong>${number(score, 3)}</strong>.</p>
+        <p>Решение: <strong>${score > 0 ? "реклама" : "обычное"}</strong>. Модель выбирает рекламу при оценке строго выше нуля.</p>`;
+    }
+    input.addEventListener("input", draw);
+    root.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+      input.value = button.dataset.example;
+      draw();
+    }));
+    root.querySelector("[data-reset]").addEventListener("click", () => { input.value = "claim prize"; draw(); });
+    draw();
+  });
+})();
+
+// Дополнительные опыты пересчитывают условные примеры прямо в браузере.
+const classroomActivities = (() => {
+  const number = new Intl.NumberFormat("ru", {maximumFractionDigits: 2});
+  const format = value => number.format(value);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const score = (label, value) => "<p><strong>" + label + "</strong> " + value + "</p>";
+
+  function table(head, rows) {
+    return '<div class="table-wrap"><table><thead><tr>' +
+      head.map(label => '<th scope="col">' + label + '</th>').join("") +
+      "</tr></thead><tbody>" + rows.map(row => "<tr>" +
+        row.map(value => "<td>" + value + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>";
+  }
+
+  function bars(rows, units, max = Math.max(...rows.map(([, value]) => value))) {
+    return '<div class="activity-bars">' + rows.map(([label, value]) =>
+      '<div><span>' + label + '</span><meter min="0" max="' + Math.max(1, max) +
+      '" value="' + value + '" aria-label="' + label + '"></meter><strong>' +
+      format(value) + ' ' + units + '</strong></div>').join("") + '</div>';
+  }
+
+  function activity(container, question, fields, render) {
+    const form = document.createElement("form");
+    const intro = document.createElement("p");
+    intro.className = "experiment-question";
+    intro.textContent = question;
+    const controls = document.createElement("div");
+    controls.className = "experiment-controls";
+    const selects = fields.map(([name, options]) => {
+      const label = document.createElement("label");
+      label.textContent = name;
+      const select = document.createElement("select");
+      for (const [value, caption] of options) select.add(new Option(caption, value));
+      label.append(select);
+      controls.append(label);
+      return select;
+    });
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Сначала";
+    controls.append(reset);
+    const output = document.createElement("div");
+    output.className = "experiment-result activity-result";
+    output.setAttribute("aria-live", "polite");
+    const update = () => { output.innerHTML = render(...selects.map(s => s.value)); };
+    form.addEventListener("change", update);
+    reset.addEventListener("click", () => {
+      for (const select of selects) select.selectedIndex = 0;
+      update();
+    });
+    form.addEventListener("submit", event => event.preventDefault());
+    form.append(intro, controls, output);
+    container.append(form);
+    update();
+  }
+
+  return {
+    1(container) {
+      const rows = [["А", .91, 1], ["Б", .79, 0], ["В", .63, 1], ["Г", .63, 0],
+        ["Д", .42, 1], ["Е", .27, 0]];
+      activity(container, "Кого добавит один дополнительный звонок и как изменится полнота?",
+        [["Лимит звонков", rows.concat([[]]).map((_, i) => [i, String(i)])]], limit => {
+          const found = rows.slice(0, +limit).reduce((sum, row) => sum + row[2], 0);
+          return table(["Клиент", "Балл", "Ушёл", "Звонок"], rows.map(([id, value, actual], i) =>
+            [id, format(value), actual ? "да" : "нет", i < +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Точность среди звонков.", +limit ? found + " / " + limit : "Не определена при нуле звонков.") +
+            score("Полнота.", found + " / 3. Пропущено уходов " + (3 - found) + ".");
+        });
+    },
+    2(container) {
+      activity(container, "Какой общий резерв уменьшит цену промахов в трёх часах?",
+        [["Резерв на час", [0,5,10,15,20].map(n => [n, n + " велосипедов"])]], reserve => {
+          const plans = [90, 100, 110];
+          const facts = [105, 100, 95];
+          const rows = plans.map((value, i) => {
+            const total = value + +reserve;
+            const short = Math.max(facts[i] - total, 0);
+            const excess = Math.max(total - facts[i], 0);
+            return [value, facts[i], total, short, excess, 3 * short + excess];
+          });
+          return table(["План", "Факт", "С резервом", "Нехватка", "Излишек", "Цена"], rows) +
+            score("Общая цена.", rows.reduce((sum, row) => sum + row[5], 0) + " усл. ед.");
+        });
+    },
+    3(container) {
+      activity(container, "Какой метод выиграет, если длинный период получит больший вес?",
+        [["Что считаем одинаково важным", [["period", "Каждый период"], ["hour", "Каждый час"]]]],
+        unit => {
+          const weights = unit === "period" ? [1, 1] : [4, 16];
+          const average = (a, b) => (a * weights[0] + b * weights[1]) / (weights[0] + weights[1]);
+          const tree = average(1, 4), forest = average(3, 3);
+          return table(["Период", "Часов", "Дерево", "Лес"], [["Первый", 4, 1, 3], ["Второй", 16, 4, 3]]) +
+            bars([["Дерево", tree], ["Случайный лес", forest]], "аренд", 4) +
+            score("Меньше средний модуль ошибки.", tree < forest ? "У дерева." : "У леса.");
+        });
+    },
+    4(container) {
+      const docs = ["bonus prize", "bonus offer", "order ready", "order shipped"];
+      const words = [...new Set(docs.flatMap(doc => doc.split(" ")))].sort();
+      activity(container, "В каком режиме фраза из известных при чтении слов исчезнет из признаков?",
+        [["Минимум документов", [[1, "1 документ"], [2, "2 документа"]]],
+         ["Новое сообщение", ["prize ready", "bonus prize", "order"].map(s => [s, s])]],
+        (limit, message) => {
+          const frequencies = words.map(word => [word, docs.filter(doc => doc.split(" ").includes(word)).length]);
+          const kept = frequencies.filter(([, count]) => count >= +limit);
+          const present = kept.map(([word]) => word).filter(word => message.split(" ").includes(word));
+          return table(["Слово", "Документов", "В словаре"], frequencies.map(([word, count]) =>
+            [word, count, count >= +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Ненулевые признаки.", present.length ? present.join(", ") : "Нет, получился нулевой вектор.");
+        });
+    },
+    5(container) {
+      activity(container, "Останется ли покупатель у того же центра, если уменьшить вклад суммы?",
+        [["Масштаб суммы", [10,25,100].map(s => [s, s + " фунтов"])]], scale => {
+          const a = 1 + (80 / +scale) ** 2, b = 49 + (20 / +scale) ** 2;
+          return score("Клиент и центры.", "Клиент (3, 180 £), А (2, 100 £), Б (10, 200 £).") +
+            bars([["До центра А", a], ["До центра Б", b]], "", 70) +
+            score("Квадраты расстояний.", "Суммы разделены на " + scale + " перед расчётом.") +
+            score("Ближайший центр.", a < b ? "А." : "Б.");
+        });
+    },
+    6(container) {
+      const facts = [10, 14, 9, 13];
+      const seasonal = [8, 12, 10, 10];
+      const predictions = {1:[9,15,9,12], 24:[8,11,10,11]};
+      activity(container, "Сохранится ли преимущество модели при другом горизонте или наборе часов?",
+        [["Горизонт", [[1, "1 час"], [24, "24 часа"]]], ["Проверка", [[0, "Все часы"], [2, "Последние два"]]]],
+        (horizon, start) => {
+          const rows = facts.map((fact, i) => [i+1, fact, seasonal[i], predictions[horizon][i]]).slice(+start);
+          const mae = index => mean(rows.map(row => Math.abs(row[1] - row[index])));
+          return table(["Час", "Факт", "Сезонное правило", "Модель"], rows) +
+            bars([["Сезонное правило", mae(2)], ["Модель", mae(3)]], "аренды", 4) +
+            score("Показатель.", "Средний модуль ошибки на одних и тех же " + rows.length + " часах.");
+        });
+    },
+    7(container) {
+      const vertical = [-1,0,1,-1,0,1,-1,0,1], horizontal = [-1,-1,-1,0,0,0,1,1,1];
+      function grid(values, label, pixels) {
+        return '<figure class="activity-grid' + (pixels ? ' pixel-grid' : '') + '"><figcaption>' +
+          label + '</figcaption><div>' +
+          values.map(value => '<span' + (pixels && value ? ' class="lit"' : '') + '>' +
+            (value < 0 ? "−" + (-value) : value) + '</span>').join("") + '</div></figure>';
+      }
+      activity(container, "Какой отклик получим, если край или ядро повернуть, а светлое поменять с тёмным?",
+        [["Край", [["h", "Горизонтальный"], ["v", "Вертикальный"]]],
+         ["Ядро", [["v", "Вертикальная граница"], ["h", "Горизонтальная граница"]]],
+         ["Полярность", [[0, "Исходная"], [1, "Обратная"]]],
+         ["Выход", [[0, "Сырой"], [1, "После ReLU"]]]], (edge, kernel, invert, relu) => {
+          const patch = edge === "h" ? [0,0,0,1,1,1,1,1,1] : [0,1,1,0,1,1,0,1,1];
+          const values = +invert ? patch.map(value => 1 - value) : patch;
+          const weights = kernel === "v" ? vertical : horizontal;
+          const terms = values.map((value, i) => value * weights[i]);
+          const response = terms.reduce((sum, value) => sum + value, 0);
+          return '<div class="activity-grids">' + grid(values, "Окно", true) + grid(weights, "Ядро", false) +
+            grid(terms, "Произведения", false) + "</div>" +
+            score("Сумма.", format(response) + ".") +
+            score("Отклик на выходе.", format(+relu ? Math.max(0, response) : response) + ".");
+        });
+    },
+    8(container) {
+      const rows = [["u", 11, 12], ["v", 13, 10], ["w", 65, 40]];
+      activity(container, "Что можно сказать об ошибке, пока пришли факты только по части заказов?",
+        [["Поступили факты", [[0, "Ни одного"], [1, "u"], [2, "u и v"], [3, "u, v и w"]]]], count => {
+          const known = +count;
+          return table(["Ключ", "Прогноз, мин", "Факт, мин", "Промах, мин"],
+            rows.map(([key, prediction, actual], i) => [key, prediction, i < known ? actual : "Ожидаем",
+              i < known ? Math.abs(prediction - actual) : "—"])) +
+            score("Охват проверки.", known + " / 3.") +
+            score("Средний модуль ошибки.", known
+              ? format(mean(rows.slice(0, known).map(([, p, y]) => Math.abs(p - y)))) + " мин."
+              : "Пока нет ни одного факта.");
+        });
+    }
+  };
+})();
+
+(() => {
+  "use strict";
+  const deck = JSON.parse(document.getElementById("lecture-data").textContent);
+  const get = id => document.getElementById(id);
+  const stage = get("stage"), panel = get("panel"), body = get("panel-body");
+  const experiment = document.createElement("div");
+  const activity = document.createElement("div");
+  experiments.get(deck.module)(experiment);
+  classroomActivities[deck.module](activity);
+  let index = 0, trigger = null;
+
+  function fromHash() {
+    const match = /^#(\d+)$/.exec(location.hash);
+    return match ? Math.min(deck.slides.length, Math.max(1, Number(match[1]))) - 1 : 0;
+  }
+  function display(target, remember = true) {
+    index = Math.min(deck.slides.length - 1, Math.max(0, target));
+    const slide = deck.slides[index];
+    stage.innerHTML = slide.screen;
+    get("prev").disabled = index === 0;
+    get("next").disabled = index === deck.slides.length - 1;
+    get("reveal").hidden = !slide.answer;
+    get("counter").textContent = (index + 1) + " / " + deck.slides.length;
+    get("lab-open").textContent = index + 1 === deck.experiment.slide ? "Открыть опыт" : "К опыту";
+    if (remember) history.replaceState(null, "", "#" + (index + 1));
+    window.scrollTo(0, 0);
+  }
+  function openPanel(title, content, opener) {
+    trigger = opener;
+    get("panel-title").textContent = title;
+    body.replaceChildren();
+    if (typeof content === "string") body.innerHTML = content;
+    else body.append(content);
+    panel.showModal();
+    panel.scrollTop = 0;
+    get("close").focus({preventScroll: true});
+  }
+  function openReading(title, html, opener) {
+    openPanel(title, '<div class="notes-text">' + html + "</div>", opener);
+    for (const code of body.querySelectorAll("pre code.language-python")) {
+      const copy = document.createElement("button");
+      copy.className = "copy-code";
+      copy.textContent = "Скопировать код";
+      code.closest("pre").before(copy);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = "Код скопирован";
+        } catch {
+          const selection = window.getSelection(), range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Код выделен. Нажмите Ctrl+C";
+        }
+      };
+    }
+  }
+  get("prev").onclick = () => display(index - 1);
+  get("next").onclick = () => display(index + 1);
+  stage.addEventListener("change", event => {
+    if (event.target.id !== "augmentation-shift") return;
+    for (const variant of stage.querySelectorAll("[data-shift]")) {
+      variant.hidden = variant.dataset.shift !== event.target.value;
+    }
+  });
+  stage.addEventListener("click", event => {
+    const slide = deck.slides[index];
+    if (event.target.id === "activity-open") openPanel(slide.title, activity, event.target);
+    if (event.target.id === "work-open") openReading(slide.title, slide.work, event.target);
+  });
+  get("close").onclick = () => panel.close();
+  panel.addEventListener("close", () => {
+    body.replaceChildren();
+    if (trigger?.isConnected) trigger.focus({preventScroll: true});
+  });
+  panel.addEventListener("click", event => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
+  });
+  get("reveal").onclick = () => {
+    const slide = deck.slides[index];
+    openPanel("Разбор ответа", '<p class="question">' + slide.question + '</p><p class="answer">' + slide.answer + '</p>', get("reveal"));
+  };
+  get("notes").onclick = () => {
+    const s = deck.slides[index];
+    openReading(s.title, '<p class="notes-time">' + s.start + "–" + s.end + " мин.</p>" + s.notes, get("notes"));
+  };
+  get("contents").onclick = () => {
+    const list = document.createElement("ol");
+    list.className = "toc";
+    deck.slides.forEach((s, i) => {
+      const item = document.createElement("li"), button = document.createElement("button");
+      const number = document.createElement("span");
+      number.className = "num";
+      number.textContent = i + 1;
+      const time = document.createElement("span");
+      time.className = "toc-time";
+      time.textContent = s.start + "–" + s.end + " мин.";
+      button.append(number, s.title + (i + 1 === deck.experiment.slide || s.activity ? " · опыт" : ""), time);
+      button.setAttribute("aria-current", String(index === i));
+      button.onclick = () => { panel.close(); display(i); };
+      item.append(button); list.append(item);
+    });
+    const block = document.createElement("div"), footer = document.createElement("p");
+    footer.className = "toc-foot";
+    const catalog = document.createElement("a");
+    catalog.href = deck.catalog; catalog.textContent = "Каталог восьми занятий";
+    footer.append(catalog, " · " + deck.minutes + " минут с перерывом. Стрелки листают слайды. Esc закрывает окно.");
+    block.append(list, footer);
+    openPanel(deck.title, block, get("contents"));
+  };
+  get("lab-open").onclick = () => {
+    if (index + 1 !== deck.experiment.slide) { display(deck.experiment.slide - 1); return; }
+    openPanel(deck.experiment.title, experiment, get("lab-open"));
+  };
+  stage.addEventListener("click", event => {
+    const button = event.target.closest(".step-prev,.step-next");
+    if (!button) return;
+    const sequence = button.closest(".lesson-steps");
+    const cards = [...sequence.querySelectorAll(".step-card")];
+    const previous = sequence.querySelector(".step-prev");
+    const next = sequence.querySelector(".step-next");
+    const current = cards.findIndex(card => !card.hidden);
+    const target = current + (button === previous ? -1 : 1);
+    cards[current].hidden = true;
+    cards[target].hidden = false;
+    sequence.querySelector(".step-number").textContent = "Этап " + (target + 1) + " из " + cards.length;
+    previous.disabled = target === 0;
+    next.disabled = target === cards.length - 1;
+    if (button.disabled) (button === previous ? next : previous).focus({preventScroll: true});
+  });
+  get("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { openPanel("Полный экран", "<p>Для полноэкранного режима браузера нажмите F11.</p>", get("fullscreen")); }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    get("fullscreen").textContent = document.fullscreenElement ? "Свернуть экран" : "Во весь экран";
+  });
+  document.addEventListener("keydown", event => {
+    if (panel.open || event.ctrlKey || event.altKey || event.metaKey ||
+        event.target.closest("input,select,textarea")) return;
+    const keys = {ArrowLeft:index-1, PageUp:index-1, ArrowRight:index+1, PageDown:index+1, Home:0, End:deck.slides.length-1};
+    if (event.key in keys) { event.preventDefault(); display(keys[event.key]); }
+    else if (event.key === " " && !get("reveal").hidden && !event.target.closest("button,a,input,select,textarea")) {
+      event.preventDefault(); get("reveal").click();
+    }
+  });
+  window.addEventListener("hashchange", () => { if (panel.open) panel.close(); display(fromHash(), false); });
+  display(fromHash(), false);
+})();
+
+</script>
+</body></html>

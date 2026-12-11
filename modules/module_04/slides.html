@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Почему классификатор пропустил рассылку?</title>
+<style>:root{color-scheme:light;--ink:#142e3c;--mute:#47616c;--teal:#006866;--paper:#fcfbf6;--line:#b8c9c7;--wash:#e6f0ec;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(19px,1.72vw,34px)/1.32 "Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=text],textarea{border:1px solid var(--line);border-radius:.38em;background:#fff;padding:.4em .73em;max-width:100%}
+textarea{resize:vertical;min-width:0}
+button,select{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#e1efea}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b74f14;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:650}
+button.primary:hover:not(:disabled){background:#004b4b}
+.toolbar,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:.57em 3.4vw;font-size:clamp(15px,1.28vw,23px);font-weight:550}
+.toolbar{justify-content:flex-end;border-bottom:1px solid var(--line)}
+.tools,.actions,.pager{display:flex;align-items:center;gap:.5em}.tools button{background:transparent;border-color:transparent}.tools button:hover{border-color:var(--line)}
+footer{background:#f0f4ef;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:1}
+#counter{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums}
+#stage{width:100%;max-width:1850px;margin:auto;outline:none;align-self:center;padding:clamp(15px,2.2vh,34px) 5.4vw}
+#stage article{max-width:100%}
+h1,h2,h3,p,pre,figure{margin:0}h1{font-size:clamp(32px,3.35vw,65px);line-height:1.08;letter-spacing:-.035em;margin:.20em 0 .48em;font-weight:680;text-wrap:balance}
+h2{font-size:1.45em;line-height:1.15;letter-spacing:-.02em}
+.evidence{font-size:1.08em;display:grid;gap:.5em}
+.evidence p,.question,.answer{max-width:62em;text-wrap:pretty;overflow-wrap:anywhere}
+.evidence p:only-child{font-size:1.28em;max-width:44em}
+.table-wrap{width:100%;overflow-x:auto}
+table{border-collapse:collapse;font-size:.97em;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #bed0cc;padding:.30em .66em;vertical-align:middle}
+th{font-weight:650;background:#dcebe5;color:#183d40}
+tbody tr:nth-child(even){background:#f0f4ef}
+pre{background:#e9efec;color:#153d46;border-left:.18em solid #17827b;padding:.54em .82em;font:clamp(19px,1.65vw,32px)/1.34 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.prompt{margin-top:clamp(14px,2.7vh,34px);padding:.48em 0 .1em .78em;border-left:.20em solid #c26c32;color:#303e44}
+.question{font-size:1.06em;font-weight:600}
+pre code{font:inherit}
+figure{width:100%;text-align:center}figure img{display:block;max-height:40vh;max-width:100%;width:auto;height:auto;object-fit:contain;margin:auto}
+figure figcaption{color:var(--mute);font-size:.75em;margin-top:.12em}
+.visual-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:1em}.visual-pair figure{grid-column:2;grid-row:1}
+.visual-pair figure img{max-height:29vh}
+dialog{border:1px solid #8fa5a0;border-radius:.7em;color:var(--ink);background:var(--paper);padding:0;width:min(94vw,1560px);max-width:97vw;max-height:94vh;overflow:auto;box-shadow:0 15px 65px #0a252c38}
+dialog::backdrop{background:#122e3ad1}
+.modal-head{position:sticky;top:0;z-index:2;background:var(--paper);padding:.58em 1.05em;display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.27em}.modal-head button{font-size:.82em;white-space:nowrap}
+#panel-body{padding:.8em 1.15em 1em}
+.answer{font-size:1.27em;margin-top:.9em;color:#005957}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;margin:0;padding:0;list-style:none}
+.toc button{text-align:left;width:100%;height:100%;display:flex;align-items:baseline;gap:.6em;font-size:.86em}
+.toc .num{color:var(--teal);font-weight:bold;min-width:1.35em}.toc button[aria-current=true]{border-color:var(--teal);background:var(--wash)}
+.toc-foot{font-size:.76em;margin:.9em 0 0;color:var(--mute)}a{color:var(--teal)}
+.notes-text{max-width:78ch;margin:auto;font-size:.95em}.notes-text p,.notes-text h3,.notes-text pre,.notes-text table{margin:.65em 0}.notes-text h3{font-size:1.05em;color:var(--teal)}.notes-text pre{font-size:.92em}
+.notes-text img{display:block;max-width:100%;height:auto;margin:auto}
+.notes-time,.toc-time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.81em}
+.toc-time{margin-left:auto;white-space:nowrap}
+.notes-text .notes-time{margin:0 0 .65em}
+.copy-code{font-size:.77em}
+#activity-open,#work-open{justify-self:start;margin-top:.17em;font-size:.82em}
+.activity-bars{display:grid;gap:.45em;margin:.55em 0}
+.activity-bars div{display:grid;grid-template-columns:8.7em minmax(3em,19em) minmax(3em,auto);align-items:center;gap:.5em}
+.activity-bars meter{width:100%;height:1.15em;accent-color:var(--teal)}
+.activity-grids{display:flex;flex-wrap:wrap;justify-content:center;gap:.65em 1.4em}
+.activity-grid{width:auto}
+.activity-grid figcaption{font-size:.82em;margin-bottom:.3em}
+.activity-grid>div{display:grid;grid-template-columns:repeat(3,1.55em);gap:.12em}
+.activity-grid span{background:#e5eee9;padding:.16em .08em;font-variant-numeric:tabular-nums}
+.pixel-grid span{background:#283e4a;color:#fff}
+.pixel-grid .lit{background:#fff8db;color:#172f3d;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:560px){.activity-bars div{grid-template-columns:minmax(5em,8em) minmax(2.5em,1fr) auto}}
+
+
+
+.experiment-question{font-size:1.1em;font-weight:650;color:#0b5053}.experiment-conditions,.experiment-note{color:var(--mute)}
+.experiment-conditions{margin:.38em 0;font-size:.9em}
+.experiment-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65em;margin:.65em 0;padding:.58em .7em;background:var(--wash);border-radius:.35em;font-size:.91em}
+.experiment-controls label{display:flex;gap:.42em;align-items:center;flex-wrap:wrap;font-weight:600}.experiment-controls input{width:13em}
+.experiment-result{font-size:.96em}.experiment-result p{margin:.37em 0}.experiment-result strong{color:#005c59}
+.experiment-result table{width:100%}.experiment-result th,.experiment-result td{padding:.25em .52em}
+.augmentation .experiment-controls{justify-content:center;margin:.35em 0 .55em}
+.augmentation img{max-height:23vh;image-rendering:pixelated}
+@media(max-height:780px) and (min-width:900px){#stage{padding-top:.65em;padding-bottom:.65em}h1{margin-bottom:.38em}.prompt{margin-top:.68em}.toolbar,footer{padding-top:.42em;padding-bottom:.42em}}
+@media(max-width:850px){body{font-size:18px}.toolbar,footer{padding:.48em 3vw;flex-wrap:wrap}.tools{gap:.12em}.tools button{padding:.3em}#stage{padding:1em 4vw}.toc{grid-template-columns:1fr}h1{font-size:32px}.visual-pair{display:flex;flex-direction:column}.visual-pair figure{order:1}.modal-head{gap:.4em}#panel-body{padding:.75em}th,td{padding:.32em .4em}.experiment-controls{gap:.4em}.experiment-controls label{gap:.25em}}
+@media(max-width:560px){.toolbar{gap:.25em}.tools{flex-wrap:wrap}footer{position:static}.pager,.actions{gap:.25em}.experiment-result table{font-size:.86em;overflow-wrap:anywhere}.experiment-result th,.experiment-result td{padding:.23em}.experiment-controls label{display:block}}
+
+.step-cards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:.45em}
+.step-card{grid-row:1;align-content:center;padding:.5em .68em;background:var(--wash);border-left:3px solid #17827b}
+.step-cards:not(.office-steps) .step-card{grid-column:1;min-height:4.7em}
+.step-cards:not(.office-steps) .step-card[hidden]{display:block;visibility:hidden}
+.step-card .step-title{color:#005957;font-weight:700;margin-bottom:.12em}
+.step-card p:only-child{font-size:inherit}
+.evidence :not(pre) > code{font:inherit}
+.step-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5em;margin-top:.35em;font-size:.73em}
+.step-number{min-width:6.2em;text-align:center;color:var(--mute)}
+.notes-text blockquote{margin:.8em 0;padding:.1em .66em;border-left:4px solid #14786e;background:#e6f0ec}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="tools">
+    <button id="contents" aria-haspopup="dialog">Содержание</button>
+    <button id="notes" aria-haspopup="dialog">Пояснения</button>
+    <button id="fullscreen">Во весь экран</button>
+  </div>
+</header>
+<main id="stage" tabindex="-1"></main>
+<footer>
+  <div class="pager"><button id="prev" aria-label="Предыдущий слайд">← Назад</button>
+    <span id="counter" aria-live="polite"></span><button id="next" aria-label="Следующий слайд">Далее →</button></div>
+  <div class="actions"><button id="reveal" aria-haspopup="dialog">Сверить ответ</button>
+  <button id="lab-open" class="primary" aria-haspopup="dialog">К опыту</button></div>
+</footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="modal-head"><h2 id="panel-title"></h2>
+  <button id="close" autofocus>К слайду <span aria-hidden="true">×</span></button></div>
+  <div id="panel-body"></div></dialog>
+<script id="lecture-data" type="application/json">{"module":4,"title":"Почему классификатор пропустил рассылку?","catalog":"../../index.html","experiment":{"slide":19,"title":"Какие слова дошли до модели?","notes":"Условную модель обучили на четырёх фразах: claim prize, claim gift, order ready и pickup ready. Начнём с claim prize. Затем заменим prize незнакомым словом. Прежде чем сделать замену, скажите, какие ненулевые признаки останутся.\n\nУвидим только claim. Оценка снижается с 0,517 до 0,463. Посмотрите, как меняется вес оставшегося слова после нормировки. Теперь подайте одно незнакомое слово. Сумма вкладов исчезнет, останется свободный член 0, и модель выберет обычное сообщение. Это расчёт для четырёх условных обучающих фраз."},"slides":[{"title":"Почему классификатор пропустил рассылку?","screen":"\u003carticle aria-label=\"Слайд 1\">\u003ch1>Почему классификатор пропустил рассылку?\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Два сообщения могут звать за одним призом, хотя в них разные адреса и номера. Классификатор получает только признаки, которые выделил из текста преобразователь.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что стоит посмотреть первым, если модель пропустила новую рассылку?\u003c/p>\u003c/div>\u003c/article>","question":"Что стоит посмотреть первым, если модель пропустила новую рассылку?","answer":"Восстановите слова и пары, дошедшие до модели. Затем проверьте, не обучалась ли она на копии того же объявления.","notes":"\u003cp class=\"slide-reference\">Слайд 1 из 21\u003c/p>\u003cp>Две фразы с разными адресами могут казаться нам копиями. Может быть, вы узнали обещание приза и одинаковый порядок слов. Программа сама по себе располагает только исходными символами. Всё, что она сможет использовать, зависит от способа подготовки строки.\u003c/p>\n\u003cp>По ходу занятия проследим две разные операции. Сначала рассмотрим путь отдельного текста до числа. Потом вернёмся к вопросу, какие сообщения держать вместе перед разбиением.\u003c/p>\n\u003cp>Два сообщения могут звать за одним призом, хотя в них разные адреса и номера. Классификатор получает только признаки, которые выделил из текста преобразователь.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что стоит посмотреть первым, если модель пропустила новую рассылку?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Восстановите слова и пары, дошедшие до модели. Затем проверьте, не обучалась ли она на копии того же объявления.\u003c/p>\n\u003cp>Поэтому сначала проследим, какие сведения дойдут до классификатора. Потом отдельно вернёмся к способу проверки. Эти вопросы связаны, но при каждом нужно открыть свою часть данных.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":0,"end":5},{"title":"Как модель читает сообщение","screen":"\u003carticle aria-label=\"Слайд 2\">\u003ch1>Как модель читает сообщение\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Этап\u003c/th>\u003cth scope=\"col\">Что осталось от сообщения\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Текст\u003c/td>\u003ctd>Исходная строка со словами\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Словарь\u003c/td>\u003ctd>Столбцы для знакомых слов или пар\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Числовой вектор\u003c/td>\u003ctd>Веса признаков в этой строке\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Классификатор\u003c/td>\u003ctd>Оценка и решение о спаме\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Пример: \u003ccode>not free\u003c/code> и \u003ccode>free not\u003c/code> → по одному вхождению \u003ccode>free\u003c/code> и \u003ccode>not\u003c/code>.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">На каком шаге может потеряться порядок слов?\u003c/p>\u003c/div>\u003c/article>","question":"На каком шаге может потеряться порядок слов?","answer":"Представление по одиночным словам сохраняет их вхождения. Две перестановки с теми же частотами получат одинаковый вектор.","notes":"\u003cp class=\"slide-reference\">Слайд 2 из 21\u003c/p>\u003cp>Возьмём сообщение как одну строку, как раньше брали час или клиента. В прошлом примере часть полей уже была числами. Здесь слово ещё надо связать с колонкой. Какой след оно оставит после такой операции и сохранится ли порядок?\u003c/p>\n\u003cp>В прошлом модуле каждый объект уже занимал одну строку числовых признаков. Здесь объектом становится одно сообщение, а на вход приходит строка символов. В таблице четыре шага обработки. Словарь назначает каждому знакомому слову или паре свой столбец. Вектором называем одну строку чисел в этих столбцах. Классификатор использует числа, чтобы выдать оценку спама и решение. Метку, известную для обучающих сообщений, подают отдельно.\u003c/p>\n\u003cp>Пройдём схему на фразах «not free» и «free not». В обоих случаях столбец free получит один вклад и столбец not тоже получит один. На вход классификатору уйдут одинаковые числа, поэтому его ответы совпадут. Если порядок важен для задачи, понадобится представление, которое сохраняет хотя бы ближайших соседей.\u003c/p>\n\u003cp>Чего в этой цепочке не хватает, чтобы измерить качество? Нужны новые сообщения с известными метками. Позже проверим, окажутся ли две копии объявления в одной части данных.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Этап\u003c/th>\n  \u003cth>Что осталось от сообщения\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Текст\u003c/td>\n  \u003ctd>Исходная строка со словами\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Словарь\u003c/td>\n  \u003ctd>Столбцы для знакомых слов или пар\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Числовой вектор\u003c/td>\n  \u003ctd>Веса признаков в этой строке\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Классификатор\u003c/td>\n  \u003ctd>Оценка и решение о спаме\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Пример: \u003ccode>not free\u003c/code> и \u003ccode>free not\u003c/code> → по одному вхождению \u003ccode>free\u003c/code> и \u003ccode>not\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> На каком шаге может потеряться порядок слов?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Представление по одиночным словам сохраняет их вхождения. Две перестановки с теми же частотами получат одинаковый вектор.\u003c/p>\n\u003cp>У нас есть схема превращения текста в числа. Чтобы получить работающий фильтр, осталось дать модели примеры, где решения уже известны. Посмотрим, что именно в нашем наборе считают таким решением.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":5,"end":9},{"title":"Настоящие данные и их границы","screen":"\u003carticle aria-label=\"Слайд 3\">\u003ch1>Настоящие данные и их границы\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Набор SMS Spam Collection содержит 5574 исходные строки. Метки определены для английских сообщений: обычное или спам.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как проверить качество на русском тексте?\u003c/p>\u003c/div>\u003c/article>","question":"Как проверить качество на русском тексте?","answer":"Нужны размеченные русскоязычные сообщения из интересующего потока. Одна фраза покажет поведение программы, но долю ошибок по ней не оценить.","notes":"\u003cp class=\"slide-reference\">Слайд 3 из 21\u003c/p>\u003cp>Разметчик прочитал каждую строку и присвоил ей один из двух ответов. Так получилось обучение с учителем, как в задаче об оттоке. Объект здесь другой, но метка по-прежнему описывает событие или класс, который мы хотим научиться узнавать.\u003c/p>\n\u003cp>Метка в исходном наборе обозначает принятое человеком решение о сообщении. Если фильтр нужен для другого времени, языка или канала рассылки, сначала определите, по какому правилу там размечать спам. Соберите и обычные сообщения. По одному спаму получится измерить пропуски, а ложные тревоги среди обычных сообщений останутся неизвестными. Номер строки в исходной коллекции не заменяет дату.\u003c/p>\n\u003cp>Метка описывает принятое решение о сообщении. Для переноса на новый поток важно заранее договориться, что в этом потоке признаётся рассылкой и какое действие выполняет фильтр.\u003c/p>\n\u003cp>Набор SMS Spam Collection содержит 5574 исходные строки. Метки определены для английских сообщений: обычное или спам.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как проверить качество на русском тексте?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нужны размеченные русскоязычные сообщения из интересующего потока. Одна фраза покажет поведение программы, но долю ошибок по ней не оценить.\u003c/p>\n\u003cp>Если набор собран на английском, аккуратно укажем границу вывода о качестве. А внутри самого английского набора есть ещё одна ловушка. Коллекция может включать одни и те же объявления в нескольких вариантах.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":9,"end":13},{"title":"Повторы до разбиения","screen":"\u003carticle aria-label=\"Слайд 4\">\u003ch1>Повторы до разбиения\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Что нашли в корпусе\u003c/th>\u003cth scope=\"col\">Количество\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Строки, повторяющие более ранний текст\u003c/td>\u003ctd>403\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Пары близких шаблонов\u003c/td>\u003ctd>172\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Три строки с противоречивыми метками исключили. По группам рассылок в обучение, проверку и итоговую часть попали 3352, 1109 и 1110 сообщений.\u003c/p>\u003cp>Схема: А связано с Б, Б связано с В → одна группа А, Б и В.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что произойдёт, если проверочные сообщения отличаются от обучающих только номером телефона?\u003c/p>\u003c/div>\u003c/article>","question":"Что произойдёт, если проверочные сообщения отличаются от обучающих только номером телефона?","answer":"Модель сможет узнать знакомый шаблон. Оценка на таких строках отвечает на более узкий вопрос, чем перенос на новую рассылку.","notes":"\u003cp class=\"slide-reference\">Слайд 4 из 21\u003c/p>\u003cp>Сравним две строки. В одной меняется только номер телефона, во второй жанр сообщения полностью другой. Номер легко принять за новый текст, если искать только точное совпадение. Поэтому посмотрим, что останется от фразы после замены ссылок и чисел общими обозначениями.\u003c/p>\n\u003cp>При группировке каждой строке сопоставили упрощённую запись текста. Числа и ссылки заменили общими обозначениями. Близость оценили по коротким последовательностям символов. Порог 0,92 применили к косинусному сходству. У одинаково направленных числовых векторов оно равно единице, а чем сильнее различаются их признаки, тем оно ниже. Если А похоже на Б, а Б на В, оставляем все три вместе, даже если пара А и В сама до порога не дошла. Число пар и число повторных строк считаются по разным правилам, поэтому складывать их для подсчёта удалённых сообщений нельзя.\u003c/p>\n\u003cp>Из 5574 строк исключены три конфликтные, остаётся 5571 = 3352 + 1109 + 1110. Подсчёт повторов и близких пар описывает происхождение групп, а размер частей покажем отдельно.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Что нашли в корпусе\u003c/th>\n  \u003cth>Количество\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Строки, повторяющие более ранний текст\u003c/td>\n  \u003ctd>403\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Пары близких шаблонов\u003c/td>\n  \u003ctd>172\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Три строки с противоречивыми метками исключили. По группам рассылок в обучение, проверку и итоговую часть попали 3352, 1109 и 1110 сообщений.\u003c/p>\n\u003cp>Схема: А связано с Б, Б связано с В → одна группа А, Б и В.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что произойдёт, если проверочные сообщения отличаются от обучающих только номером телефона?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Модель сможет узнать знакомый шаблон. Оценка на таких строках отвечает на более узкий вопрос, чем перенос на новую рассылку.\u003c/p>\n\u003cp>Целые группы останутся вместе при разбиении. Проверим, как считать объём такой проверки, если размеры групп различаются.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":13,"end":18},{"title":"Сколько сообщений попало в проверку?","screen":"\u003carticle aria-label=\"Слайд 5\">\u003ch1>Сколько сообщений попало в проверку?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Группа\u003c/th>\u003cth scope=\"col\">Число сообщений\u003c/th>\u003cth scope=\"col\">Метка\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>А\u003c/td>\u003ctd>8\u003c/td>\u003ctd>рассылка\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Б\u003c/td>\u003ctd>1\u003c/td>\u003ctd>обычное\u003c/td>\u003c/tr>\u003ctr>\u003ctd>В\u003c/td>\u003ctd>1\u003c/td>\u003ctd>обычное\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>В проверку назначается одна из трёх групп целиком.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Можно ли обещать, что в проверке будет треть сообщений и оба класса, если туда отправить треть групп?\u003c/p>\u003c/div>\u003c/article>","question":"Можно ли обещать, что в проверке будет треть сообщений и оба класса, если туда отправить треть групп?","answer":"Нет. Треть групп здесь даёт 8 или 1 сообщение из 10, причём в проверке будет один класс.","notes":"\u003cp class=\"slide-reference\">Слайд 5 из 21\u003c/p>\u003cp>Сначала предположим, что в проверку ушла группа А. Какое качество по обычным сообщениям тогда можно оценить? Обычных в проверке нет, значит их долю ошибочных блокировок измерить невозможно. Если отложить только Б или В, нельзя оценить долю найденных рассылок.\u003c/p>\n\u003cp>При групповом разбиении разрешено сравнить списки ключей групп. Одному ключу нельзя оказаться по обе стороны. Но аудит тестовой части этим не заканчивается. Отдельно посчитайте число сообщений, групп и представителей каждого класса. Некоторые разбиения окажутся непригодны для ответа на рабочий вопрос.\u003c/p>\n\u003cp>Если восемь рассылок пришли из двух действительно независимых кампаний, можно отложить одну из них и обычную группу Б. Тогда в проверке окажутся оба класса. Нужна возможность отложить несколько групп целиком. Требование заданного размера проверки не даёт разрешения делить одну кампанию пополам.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Группа\u003c/th>\n  \u003cth>Число сообщений\u003c/th>\n  \u003cth>Метка\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>А\u003c/td>\n  \u003ctd>8\u003c/td>\n  \u003ctd>рассылка\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Б\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>обычное\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>В\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>обычное\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>В проверку назначается одна из трёх групп целиком.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Можно ли обещать, что в проверке будет треть сообщений и оба класса, если туда отправить треть групп?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нет. Треть групп здесь даёт 8 или 1 сообщение из 10, причём в проверке будет один класс.\u003c/p>\n\u003cp>Теперь проведём строку через токены. Словарь будет построен на обучающих группах.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":18,"end":25},{"title":"Токен и словарь","screen":"\u003carticle aria-label=\"Слайд 6\">\u003ch1>Токен и словарь\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Текст\u003c/th>\u003cth scope=\"col\">Число вхождений free\u003c/th>\u003cth scope=\"col\">Число вхождений prize\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>free prize prize\u003c/td>\u003ctd>1\u003c/td>\u003ctd>2\u003c/td>\u003c/tr>\u003ctr>\u003ctd>free call\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>call me now\u003c/td>\u003ctd>0\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003ctr>\u003ctd>not free\u003c/td>\u003ctd>1\u003c/td>\u003ctd>0\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Токенизация: \u003ccode>I am free! x 42 don't\u003c/code> → \u003ccode>am\u003c/code>, \u003ccode>free\u003c/code>, \u003ccode>42\u003c/code>, \u003ccode>don\u003c/code>.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если переставить слова первой строки, изменятся ли эти два столбца?\u003c/p>\u003c/div>\u003c/article>","question":"Если переставить слова первой строки, изменятся ли эти два столбца?","answer":"Нет. Подсчёт вхождений не зависит от позиций. Слова нормализуются и сопоставляются со столбцами обученного словаря.","notes":"\u003cp class=\"slide-reference\">Слайд 6 из 21\u003c/p>\u003cp>Как решить, где кончается слово? Для человека пробел или знак препинания обычно помогает. Программе нужно чёткое правило. На экране строка, в которой есть и короткие слова, и число, и апостроф.\u003c/p>\n\u003cp>Токен здесь получается по правилу программы. В принятой настройке «I am free! x 42 don't» превращается в am, free, 42 и don. Одиночные символы отбрасываются, восклицательный знак и апостроф служат границами. Если важен односимвольный ответ «Y» или «N», заранее проверьте, дойдёт ли он до фильтра при такой настройке.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Текст\u003c/th>\n  \u003cth>Число вхождений free\u003c/th>\n  \u003cth>Число вхождений prize\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>free prize prize\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>2\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>free call\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>call me now\u003c/td>\n  \u003ctd>0\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>not free\u003c/td>\n  \u003ctd>1\u003c/td>\n  \u003ctd>0\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Токенизация: \u003ccode>I am free! x 42 don't\u003c/code> → \u003ccode>am\u003c/code>, \u003ccode>free\u003c/code>, \u003ccode>42\u003c/code>, \u003ccode>don\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если переставить слова первой строки, изменятся ли эти два столбца?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нет. Подсчёт вхождений не зависит от позиций. Слова нормализуются и сопоставляются со столбцами обученного словаря.\u003c/p>\n\u003cp>Теперь у каждого знакомого токена может появиться своё место в строке. Заведём маленький словарь, чтобы руками проделать всё, что библиотека сделает сразу.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":25,"end":30},{"title":"Одиночные слова","screen":"\u003carticle aria-label=\"Слайд 7\">\u003ch1>Одиночные слова\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>v = TfidfVectorizer(ngram_range=(1, 1))\nv.fit(docs)\nprint(v.get_feature_names_out())\u003c/code>\u003c/pre>\u003cp>Словарь примера: call, free, me, not, now, prize.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">До взвешивания запишите число вхождений слов из «free call free» в порядке словаря.\u003c/p>\u003c/div>\u003c/article>","question":"До взвешивания запишите число вхождений слов из «free call free» в порядке словаря.","answer":"(1, 2, 0, 0, 0, 0). Столбцы call и free уже известны, а новое сочетание слов само по себе словарь не меняет.","notes":"\u003cp class=\"slide-reference\">Слайд 7 из 21\u003c/p>\u003cp>Для любого из шести знакомых слов найдём его координату. При чтении нового текста каждый токен прибавляет единицу в свою колонку. Перестановка меняет порядок этих прибавлений.\u003c/p>\n\u003cp>Запишем шесть счётчиков по порядку словаря, затем поменяем местами первые два слова и пересчитаем. У «free call free» и «call free free» остаются 1 в столбце call и 2 в столбце free. Взвешивание и нормировка также дадут одинаковые строки при одном обученном преобразователе. Поэтому классификатор получит один и тот же вход.\u003c/p>\n\u003cp>Словосочетание из n соседних токенов называют n-граммой. При n = 1 отдельную позицию занимает каждый токен, при n = 2 отдельную позицию получает каждая известная соседняя пара. Словарь фиксирует соответствие между токеном или парой и номером столбца. Дальше классификатор работает именно с этим числовым представлением.\u003c/p>\n\u003cpre>\u003ccode>v = TfidfVectorizer(ngram_range=(1, 1))\nv.fit(docs)\nprint(v.get_feature_names_out())\n\u003c/code>\u003c/pre>\n\u003cp>Словарь примера: call, free, me, not, now, prize.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> До взвешивания запишите число вхождений слов из «free call free» в порядке словаря.\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> (1, 2, 0, 0, 0, 0). Столбцы call и free уже известны, а новое сочетание слов само по себе словарь не меняет.\u003c/p>\n\u003cp>Мы получим одинаковые счётчики у двух разных порядков. Если для нашей задачи важен смысл «не бесплатно», одних одиночных слов может не хватить. Добавим следующий кусочек сведений, соседство двух слов.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":30,"end":35},{"title":"Одиночные слова и пары","screen":"\u003carticle aria-label=\"Слайд 8\">\u003ch1>Одиночные слова и пары\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>v = TfidfVectorizer(ngram_range=(1, 2))\nv.fit(docs)\u003c/code>\u003c/pre>\u003cp>В словарь добавятся соседние пары, например free prize, prize prize и not free.\u003c/p>\u003cp>Обучающий пример: \u003ccode>free prize prize\u003c/code> → \u003ccode>[free prize]\u003c/code>, \u003ccode>[prize prize]\u003c/code>.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Возникнет ли столбец free not, если такой пары на обучении не было?\u003c/p>\u003c/div>\u003c/article>","question":"Возникнет ли столбец free not, если такой пары на обучении не было?","answer":"Нет. Словарь формируют на обучающих строках. Незнакомая пара может исчезнуть, даже если оба слова по отдельности известны.","notes":"\u003cp class=\"slide-reference\">Слайд 8 из 21\u003c/p>\u003cp>В строке «free prize prize» первое окно покрывает позиции 1 и 2, а следующее покрывает позиции 2 и 3. У каждой известной пары своё место. При этом ничего не мешает также вести прежний счётчик отдельных слов.\u003c/p>\n\u003cp>В дополнение к одиночным токенам получаем пары free prize и prize prize. Первый и третий токены здесь пару не образуют. В новой фразе «free not» два одиночных признака останутся, а для самой пары значения не будет, потому что при обучении её не встретили.\u003c/p>\n\u003cpre>\u003ccode>v = TfidfVectorizer(ngram_range=(1, 2))\nv.fit(docs)\n\u003c/code>\u003c/pre>\n\u003cp>В словарь добавятся соседние пары, например free prize, prize prize и not free.\u003c/p>\n\u003cp>Обучающий пример: \u003ccode>free prize prize\u003c/code> → \u003ccode>[free prize]\u003c/code>, \u003ccode>[prize prize]\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Возникнет ли столбец free not, если такой пары на обучении не было?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Нет. Словарь формируют на обучающих строках. Незнакомая пара может исчезнуть, даже если оба слова по отдельности известны.\u003c/p>\n\u003cp>Соседние слова добавили информацию о ближайшем порядке. Но некоторые признаки встречаются чуть ли не в каждой строке. Следующий вопрос состоит в том, какой численный вес имеет смысл дать каждому из них.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":35,"end":40},{"title":"Вес с обратной частотой","screen":"\u003carticle aria-label=\"Слайд 9\">\u003ch1>Вес с обратной частотой\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Обучение: \u003ccode>free prize prize\u003c/code> · \u003ccode>free call\u003c/code> · \u003ccode>call me now\u003c/code> · \u003ccode>not free\u003c/code>.\u003c/p>\u003cp>idf = ln((1 + число текстов) / (1 + число текстов со словом)) + 1\u003c/p>\u003cdiv class=\"lesson-steps\">\u003cdiv class=\"step-cards\" aria-live=\"polite\">\u003cdiv class=\"step-card\">\u003cp class=\"step-title\">1. Два счёта\u003c/p>\u003cp>В первом тексте \u003ccode>free\u003c/code> встречается 1 раз, \u003ccode>prize\u003c/code> 2. Во всём корпусе документы: 3 и 1.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">2. До нормировки\u003c/p>\u003cp>\u003ccode>free\u003c/code>: 1 × (ln(5/4) + 1) ≈ 1,223. \u003ccode>prize\u003c/code>: 2 × (ln(5/2) + 1) ≈ 3,833.\u003c/p>\u003c/div>\u003cdiv class=\"step-card\" hidden>\u003cp class=\"step-title\">3. После нормировки\u003c/p>\u003cp>Делим оба веса на длину строки ≈ 4,023. Получаем 0,304 и 0,953.\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"step-controls\">\u003cbutton type=\"button\" class=\"step-prev\" disabled>← Предыдущий этап\u003c/button>\u003cspan class=\"step-number\">Этап 1 из 3\u003c/span>\u003cbutton type=\"button\" class=\"step-next\">Следующий этап →\u003c/button>\u003c/div>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">В первом тексте слово prize встречается дважды. Почему его вес выше, чем у free?\u003c/p>\u003c/div>\u003c/article>","question":"В первом тексте слово prize встречается дважды. Почему его вес выше, чем у free?","answer":"Слово prize встречается только в одном из четырёх текстов. В первом тексте его вес около 3,833, у слова free около 1,223.","notes":"\u003cp class=\"slide-reference\">Слайд 9 из 21\u003c/p>\u003cp>Для веса слова нужны два счёта. Первый можно проверить, не покидая одно сообщение. Второй требует оглянуться на весь обучающий набор. Сравним слово с двумя вхождениями в одной фразе и слово, встречающееся в трёх документах.\u003c/p>\n\u003cp>TF здесь означает число вхождений в текущем сообщении. IDF придаёт больше веса токену, который встречается в меньшем числе обучающих сообщений. В первом тексте free встретилось однажды, а во всём наборе есть в трёх документах. Поэтому вес равен 1 × (ln(5/4) + 1) ≈ 1,223. У prize два вхождения и один документ, поэтому 2 × (ln(5/2) + 1) ≈ 3,833.\u003c/p>\n\u003cp>Полученные координаты относятся к расчёту до нормировки. Для первого текста только эти два веса ненулевые. При нормировке на евклидову длину делим оба веса на √(1,223² + 3,833²) и получаем около 0,304 и 0,953. Соотношение весов сохранилось. Длина строки стала равна единице.\u003c/p>\n\u003cp>Обучение: \u003ccode>free prize prize\u003c/code> · \u003ccode>free call\u003c/code> · \u003ccode>call me now\u003c/code> · \u003ccode>not free\u003c/code>.\u003c/p>\n\u003cp>idf = ln((1 + число текстов) / (1 + число текстов со словом)) + 1\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Два счёта.\u003c/strong> В первом тексте \u003ccode>free\u003c/code> встречается 1 раз, \u003ccode>prize\u003c/code> 2. Во всём корпусе документы: 3 и 1.\u003c/li>\n\u003cli>\u003cstrong>До нормировки.\u003c/strong> \u003ccode>free\u003c/code>: 1 × (ln(5/4) + 1) ≈ 1,223. \u003ccode>prize\u003c/code>: 2 × (ln(5/2) + 1) ≈ 3,833.\u003c/li>\n\u003cli>\u003cstrong>После нормировки.\u003c/strong> Делим оба веса на длину строки ≈ 4,023. Получаем 0,304 и 0,953.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> В первом тексте слово prize встречается дважды. Почему его вес выше, чем у free?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Слово prize встречается только в одном из четырёх текстов. В первом тексте его вес около 3,833, у слова free около 1,223.\u003c/p>\n\u003cp>После расчёта длина ненулевой строки равна единице. Но до вычисления весов от словаря могут отсеяться целые признаки. Проверим это на четырёх других текстах.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":40,"end":46},{"title":"Какое слово исчезнет из словаря?","screen":"\u003carticle aria-label=\"Слайд 10\">\u003ch1>Какое слово исчезнет из словаря?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Обучающий документ\u003c/th>\u003cth scope=\"col\">Текст\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>1\u003c/td>\u003ctd>bonus prize\u003c/td>\u003c/tr>\u003ctr>\u003ctd>2\u003c/td>\u003ctd>bonus offer\u003c/td>\u003c/tr>\u003ctr>\u003ctd>3\u003c/td>\u003ctd>order ready\u003c/td>\u003c/tr>\u003ctr>\u003ctd>4\u003c/td>\u003ctd>order shipped\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Параметр min_df задаёт минимальное число обучающих документов с токеном.\u003c/p>\u003cbutton id=\"activity-open\" class=\"primary\" aria-haspopup=\"dialog\">Открыть опыт на этом слайде\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Как фильтр увидит «prize ready» при min_df = 1 и при min_df = 2?\u003c/p>\u003c/div>\u003c/article>","question":"Как фильтр увидит «prize ready» при min_df = 1 и при min_df = 2?","answer":"При 1 оба слова входят в словарь, каждое встретилось в одном обучающем документе. При 2 останутся только bonus и order, поэтому у «prize ready» все координаты равны нулю.","notes":"\u003cp class=\"slide-reference\">Слайд 10 из 21\u003c/p>\u003cp>В нашем примере \u003ccode>bonus\u003c/code> есть в двух документах, а \u003ccode>prize\u003c/code> в одном. Если \u003ccode>prize\u003c/code> повторить трижды в первом документе, его общая частота вырастет, а число документов с ним останется 1. Это различие помогает понимать, почему число документов в условии важнее числа повторов.\u003c/p>\n\u003cp>При \u003ccode>min_df=2\u003c/code> мы сознательно удаляем одиночные признаки. В большом наборе среди них могут быть разовые опечатки и номера, которым не стоит давать отдельные столбцы. Там могут быть и полезные редкие сигналы. Прежде чем выбирать порог, проверим его на отдельной группе сообщений. У \u003ccode>bonus prize\u003c/code> после повышения порога сохранится \u003ccode>bonus\u003c/code>. У \u003ccode>prize ready\u003c/code> при том же пороге не останется координат с ненулевым весом.\u003c/p>\n\u003cp>В API, то есть программном интерфейсе, целое \u003ccode>min_df=2\u003c/code> относится к двум документам, а дробное \u003ccode>min_df=0.5\u003c/code> к половине документов. При четырёх обучающих строках они оставят один набор токенов. При десяти эквивалентность исчезнет. Значение \u003ccode>1.0\u003c/code> означает все документы, целое \u003ccode>1\u003c/code> означает хотя бы один.\u003c/p>\n\u003cp>У незнакомого слова и слова, удалённого по порогу частоты, одинаковое последствие при преобразовании: у них нет координаты. В диагностике полезно различать происхождение, чтобы понимать, нужна ли новая история обучения или пересмотр настройки.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Обучающий документ\u003c/th>\n  \u003cth>Текст\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>1\u003c/td>\n  \u003ctd>bonus prize\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>2\u003c/td>\n  \u003ctd>bonus offer\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>3\u003c/td>\n  \u003ctd>order ready\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>4\u003c/td>\n  \u003ctd>order shipped\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Параметр min_df задаёт минимальное число обучающих документов с токеном.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Как фильтр увидит «prize ready» при min_df = 1 и при min_df = 2?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> При 1 оба слова входят в словарь, каждое встретилось в одном обучающем документе. При 2 останутся только bonus и order, поэтому у «prize ready» все координаты равны нулю.\u003c/p>\n\u003cp>До обучения проверим, что ключи групп нигде не пересеклись. Затем по обучающим группам построим словарь.\u003c/p>\n","kind":"practice","activity":true,"work":"","start":46,"end":54},{"title":"Обучающие и проверочные тексты","screen":"\u003carticle aria-label=\"Слайд 11\">\u003ch1>Обучающие и проверочные тексты\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>a = set(train.group_id)\nb = set(validation.group_id)\nassert a.isdisjoint(b)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую ошибку обнаружит непустое пересечение?\u003c/p>\u003c/div>\u003c/article>","question":"Какую ошибку обнаружит непустое пересечение?","answer":"Копии одной размеченной группы разошлись по разным частям. Ключ нужен для контроля разбиения, а на вход классификатору подают текст.","notes":"\u003cp class=\"slide-reference\">Слайд 11 из 21\u003c/p>\u003cp>У каждой части данных своя роль. До обучения раздвигаем группы объявлений по разным частям целиком. Затем словарь выучится из текста, который действительно разрешено видеть. Если похожий шаблон проявится при проверке, будет понятно, к какому виду переноса относится результат.\u003c/p>\n\u003cp>Обучающая часть определяет словарь и коэффициенты. Проверочная нужна для выбора настройки, например длины словесных сочетаний. Закрытая итоговая часть нужна для оценки уже выбранного варианта. Проверять надо пересечение ключей групп между всеми частями, к которым есть доступ в данном опыте.\u003c/p>\n\u003cp>Если во всех частях встретились разные ключи, работа разделения по ним выполнена. Дальше проверяем, что правило выделения групп действительно объединило копии и не сделало слишком крупные группы.\u003c/p>\n\u003cpre>\u003ccode>a = set(train.group_id)\nb = set(validation.group_id)\nassert a.isdisjoint(b)\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую ошибку обнаружит непустое пересечение?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Копии одной размеченной группы разошлись по разным частям. Ключ нужен для контроля разбиения, а на вход классификатору подают текст.\u003c/p>\n\u003cp>Сообщение при прогнозе приходит без известной метки. Конвейеру предстоит применить тот же словарь и те же коэффициенты. Посмотрим, как две ранее разобранные операции соединяются в одном вызове.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":54,"end":59},{"title":"Обучение целого конвейера","screen":"\u003carticle aria-label=\"Слайд 12\">\u003ch1>Обучение целого конвейера\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>model = Pipeline([(&quot;tfidf&quot;, TfidfVectorizer()),\n                  (&quot;classifier&quot;, LogisticRegression(\n                      solver=&quot;liblinear&quot;, max_iter=1000,\n                      random_state=42))])\nmodel.fit(train.text, train.target)\u003c/code>\u003c/pre>\u003cp>При применении: \u003ccode>model.predict([new_text])\u003c/code> использует сохранённый словарь и веса.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что произойдёт со словарём при обработке нового текста?\u003c/p>\u003c/div>\u003c/article>","question":"Что произойдёт со словарём при обработке нового текста?","answer":"Конвейер применит прежние столбцы и веса. Повторное обучение словаря изменило бы смысл коэффициентов классификатора.","notes":"\u003cp class=\"slide-reference\">Слайд 12 из 21\u003c/p>\u003cp>Представьте, что столбец prize был шестым при обучении. Если при новом сообщении он внезапно стал вторым, коэффициенты стали бы означать другое. Поэтому строка нового текста должна войти в уже настроенный преобразователь, а за ним получить оценку по прежним весам.\u003c/p>\n\u003cp>Для каждого признака модель умножает значение в строке на его коэффициент и складывает эти вклады со свободным членом. Полученное число называют оценкой решения. Логистическое преобразование переводит её в число от 0 до 1. Например, при нулевой оценке получается 0,5. Свободный член остаётся и у строки из одних нулей. При сравнении настроек одну операцию меняют, а порядок действий конвейера и правило оценки оставляют прежними.\u003c/p>\n\u003cpre>\u003ccode>model = Pipeline([(&quot;tfidf&quot;, TfidfVectorizer()),\n                  (&quot;classifier&quot;, LogisticRegression(\n                      solver=&quot;liblinear&quot;, max_iter=1000,\n                      random_state=42))])\nmodel.fit(train.text, train.target)\n\u003c/code>\u003c/pre>\n\u003cp>При применении: \u003ccode>model.predict([new_text])\u003c/code> использует сохранённый словарь и веса.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что произойдёт со словарём при обработке нового текста?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Конвейер применит прежние столбцы и веса. Повторное обучение словаря изменило бы смысл коэффициентов классификатора.\u003c/p>\n\u003cp>После перерыва посмотрим, сколько из тысяч координат реально заполняет одно сообщение и как хранить такой результат.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":59,"end":65},{"title":"Перерыв","screen":"\u003carticle aria-label=\"Слайд 13\">\u003ch1>Перерыв\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>Возвращаемся через 10 минут.\u003c/p>\u003c/div>\u003c/article>","question":"Что понадобится после перерыва?","answer":"Словарь, одна строка входа и число её ненулевых координат.","notes":"\u003cp class=\"slide-reference\">Слайд 13 из 21\u003c/p>\u003cp>Увидимся через десять минут. После паузы разберём, как одна строка из тысяч позиций может занимать мало места.\u003c/p>\n\u003cp>Возвращаемся через 10 минут.\u003c/p>\n\u003cp>Посмотрим, почему для короткого сообщения не нужно хранить длинный ряд из нулей.\u003c/p>\n","kind":"break","activity":false,"work":"","start":65,"end":75},{"title":"Разреженная матрица","screen":"\u003carticle aria-label=\"Слайд 14\">\u003ch1>Разреженная матрица\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Учебная матрица\u003c/th>\u003cth scope=\"col\">Значение\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Сообщений × признаков\u003c/td>\u003ctd>3352 × 6466\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Ненулевых значений\u003c/td>\u003ctd>44 728\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Основные массивы разреженного хранения\u003c/td>\u003ctd>0,52 МиБ\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Плотная матрица тех же чисел\u003c/td>\u003ctd>165,4 МиБ\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Зачем хранить только значения и адреса ненулевых элементов?\u003c/p>\u003c/div>\u003c/article>","question":"Зачем хранить только значения и адреса ненулевых элементов?","answer":"В одном сообщении встречается малая часть словаря. Большинство ячеек плотной строки осталось бы нулевым.","notes":"\u003cp class=\"slide-reference\">Слайд 14 из 21\u003c/p>\u003cp>Когда в сообщении осталось два знакомых слова, нам достаточно знать два адреса и два веса. Нулевые координаты можно восстановить по размеру словаря. Так бывает и со строкой, где осталось ровно одно знакомое слово, и с тысячами похожих строк.\u003c/p>\n\u003cp>Представьте строку, у которой ненулевые значения только в столбцах 2 и 5. Для восстановления строки достаточно записать эти два номера, два значения и границы строки в общем массиве. Так устроено сжатое хранение по строкам. Число 165,4 МиБ получается из 3352 × 6466 элементов по 8 байт. Сравниваем память для числовых массивов при вещественном типе на 64 бита.\u003c/p>\n\u003cp>Один МиБ равен 1 048 576 байтам. У разреженного представления в таблице измерены основные числовые массивы. По этим числам нельзя заключить, сколько памяти займёт весь процесс обучения.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Учебная матрица\u003c/th>\n  \u003cth>Значение\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Сообщений × признаков\u003c/td>\n  \u003ctd>3352 × 6466\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Ненулевых значений\u003c/td>\n  \u003ctd>44 728\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Основные массивы разреженного хранения\u003c/td>\n  \u003ctd>0,52 МиБ\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Плотная матрица тех же чисел\u003c/td>\n  \u003ctd>165,4 МиБ\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Зачем хранить только значения и адреса ненулевых элементов?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> В одном сообщении встречается малая часть словаря. Большинство ячеек плотной строки осталось бы нулевым.\u003c/p>\n\u003cp>Мы поняли, почему модель справляется с большим числом столбцов. Но много столбцов само по себе нас ещё не устраивает. Теперь сравним качество нескольких представлений на одних сообщениях.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":75,"end":80},{"title":"Что получилось при изменении признаков","screen":"\u003carticle aria-label=\"Слайд 15\">\u003ch1>Что получилось при изменении признаков\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Изменение\u003c/th>\u003cth scope=\"col\">Словарь\u003c/th>\u003cth scope=\"col\">Точность спама\u003c/th>\u003cth scope=\"col\">Полнота спама\u003c/th>\u003cth scope=\"col\">F1\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Исходный\u003c/td>\u003ctd>6466\u003c/td>\u003ctd>0,964\u003c/td>\u003ctd>0,702\u003c/td>\u003ctd>0,812\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Слова и пары\u003c/td>\u003ctd>33 875\u003c/td>\u003ctd>0,990\u003c/td>\u003ctd>0,675\u003c/td>\u003ctd>0,803\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Минимум два документа\u003c/td>\u003ctd>2997\u003c/td>\u003ctd>0,965\u003c/td>\u003ctd>0,735\u003c/td>\u003ctd>0,835\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Логарифм частоты\u003c/td>\u003ctd>6466\u003c/td>\u003ctd>0,974\u003c/td>\u003ctd>0,735\u003c/td>\u003ctd>0,838\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Точность показывает, какая доля отмеченных сообщений оказалась спамом. Полнота показывает, какую долю всего спама нашли. F1 объединяет их как гармоническое среднее.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Что случилось с полнотой при добавлении пар?\u003c/p>\u003c/div>\u003c/article>","question":"Что случилось с полнотой при добавлении пар?","answer":"Она упала с 0,702 до 0,675. При этом найденные моделью сообщения чаще действительно были спамом. Изменяли одну настройку на общей проверке.","notes":"\u003cp class=\"slide-reference\">Слайд 15 из 21\u003c/p>\u003cp>Представьте, что фильтр стал аккуратнее среди помеченных сообщений, но пропустил больше настоящего спама. Это вполне может случиться при одной и той же смене настройки. Давайте проследим отдельно, сколько сообщений он отметил и сколько спама было в проверке вообще.\u003c/p>\n\u003cp>Разберите два знаменателя на исходной строке таблицы. Модель отметила как спам 110 сообщений, и 106 из них действительно помечены спамом. Точность обнаружения равна 106/110. Всего спамовых сообщений 151, поэтому полнота равна 106/151. F1 = 2 × точность × полнота / (точность + полнота). С добавлением пар правильных срабатываний 102 и одна ложная тревога. Точность выросла, а из прежних 151 спамовых сообщений найдено меньше. Этим объясняется, почему более высокая точность могла соседствовать с более низким F1.\u003c/p>\n\u003cp>Возьмём два правила для почтового фильтра. Если отмеченное письмо только подсвечивается, группа может предпочесть находить больше спама. Если письмо удаляется, ложная тревога стоит дороже. Какое число стоит показать рядом с F1 во втором случае? Например, число обычных писем, ошибочно отправленных на удаление.\u003c/p>\n\u003cp>Если в проверке 151 спамовое сообщение, переход от 106 обнаружений к 102 добавляет четыре пропуска. Одна ложная тревога вместо четырёх снижает другой вид ошибки. Правило выбора зависит от того, что делает оператор после метки.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Изменение\u003c/th>\n  \u003cth>Словарь\u003c/th>\n  \u003cth>Точность спама\u003c/th>\n  \u003cth>Полнота спама\u003c/th>\n  \u003cth>F1\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Исходный\u003c/td>\n  \u003ctd>6466\u003c/td>\n  \u003ctd>0,964\u003c/td>\n  \u003ctd>0,702\u003c/td>\n  \u003ctd>0,812\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Слова и пары\u003c/td>\n  \u003ctd>33 875\u003c/td>\n  \u003ctd>0,990\u003c/td>\n  \u003ctd>0,675\u003c/td>\n  \u003ctd>0,803\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Минимум два документа\u003c/td>\n  \u003ctd>2997\u003c/td>\n  \u003ctd>0,965\u003c/td>\n  \u003ctd>0,735\u003c/td>\n  \u003ctd>0,835\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Логарифм частоты\u003c/td>\n  \u003ctd>6466\u003c/td>\n  \u003ctd>0,974\u003c/td>\n  \u003ctd>0,735\u003c/td>\n  \u003ctd>0,838\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Точность показывает, какая доля отмеченных сообщений оказалась спамом. Полнота показывает, какую долю всего спама нашли. F1 объединяет их как гармоническое среднее.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Что случилось с полнотой при добавлении пар?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Она упала с 0,702 до 0,675. При этом найденные моделью сообщения чаще действительно были спамом. Изменяли одну настройку на общей проверке.\u003c/p>\n\u003cp>Сводная таблица помогает увидеть изменение. Теперь откроем отдельное сообщение с известной меткой, где прогноз оказался неверным. Здесь важно пройти всю цепочку от букв до результата и не назначать причину по одному впечатлению.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":80,"end":86},{"title":"Ошибка на конкретном сообщении","screen":"\u003carticle aria-label=\"Слайд 16\">\u003ch1>Ошибка на конкретном сообщении\u003c/h1>\u003cdiv class=\"evidence\">\u003cp>«Money i have won wining number 946 wot do i do next»\u003c/p>\u003cp>Известная метка сообщения: спам. Оценка спама: 0,043.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какую ошибку видим и как проверить догадку о незнакомом написании?\u003c/p>\u003c/div>\u003c/article>","question":"Какую ошибку видим и как проверить догадку о незнакомом написании?","answer":"Модель пропустила спам. Посмотрите активные слова и их веса, затем проверьте догадку на других размеченных сообщениях.","notes":"\u003cp class=\"slide-reference\">Слайд 16 из 21\u003c/p>\u003cp>Читатель видит в этой строке сообщение о выигрыше. Модель дала маленькую оценку спама. Сначала произнесём оба факта без объяснения и только затем зададим вопрос, какой проверяемый след могла оставить конкретная правописная особенность.\u003c/p>\n\u003cp>Здесь известны метка «спам» и прогноз «обычное сообщение». Предположим, что на ответ повлияло написание wining. Спланируем проверку с одним изменением. Можно сравнить активные признаки исходного текста и строки с заменой на winning при той же модели. Если ответ изменится, опыт покажет чувствительность именно к этой правке в данной строке. Чтобы объяснить повторяющиеся пропуски, ищите такой же эффект на других размеченных сообщениях.\u003c/p>\n\u003cp>«Money i have won wining number 946 wot do i do next»\u003c/p>\n\u003cp>Известная метка сообщения: спам. Оценка спама: 0,043.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какую ошибку видим и как проверить догадку о незнакомом написании?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Модель пропустила спам. Посмотрите активные слова и их веса, затем проверьте догадку на других размеченных сообщениях.\u003c/p>\n\u003cp>Эту догадку можно проверять изменением слова при прежней модели. Следующий случай ещё проще. Посмотрим, что получится, если в строке вообще не обнаружится ни одного знакомого признака.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":86,"end":91},{"title":"Новые сообщения и нулевой вектор","screen":"\u003carticle aria-label=\"Слайд 17\">\u003ch1>Новые сообщения и нулевой вектор\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>messages = [&quot;Can you call me after class?&quot;,\n            &quot;Congratulations! Claim your free prize now&quot;,\n            &quot;xylophonicquasar&quot;,\n            &quot;Вы выиграли приз, позвоните нам&quot;]\u003c/code>\u003c/pre>\u003cp>Две строки с \u003ccode>nnz = 0\u003c/code> дали одинаковую оценку спама ≈ 0,027.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Для каких двух строк в этом проверенном примере не осталось ни одного признака?\u003c/p>\u003c/div>\u003c/article>","question":"Для каких двух строк в этом проверенном примере не осталось ни одного признака?","answer":"Для выдуманного слова и русской фразы. Линейный классификатор всё равно выдаёт оценку за счёт свободного члена.","notes":"\u003cp class=\"slide-reference\">Слайд 17 из 21\u003c/p>\u003cp>Непустое сообщение может стать строкой из нулей. Чтобы проверить это руками, начните с выдуманного слова, которого мы точно не включали в словарь. После преобразования чисел окажется столько же, сколько столбцов модели. В каждой позиции будет ноль.\u003c/p>\n\u003cp>У сохранённой модели на большом корпусе обе эти строки получили вероятность спама около 0,027. У следующего учебного опыта другая модель. Она строится из четырёх фраз и у неё другой свободный член. Не переносите число 0,027 на маленький пример. Здесь важно само равенство двух ответов при одинаковом пустом векторе.\u003c/p>\n\u003cpre>\u003ccode>messages = [&quot;Can you call me after class?&quot;,\n            &quot;Congratulations! Claim your free prize now&quot;,\n            &quot;xylophonicquasar&quot;,\n            &quot;Вы выиграли приз, позвоните нам&quot;]\n\u003c/code>\u003c/pre>\n\u003cp>Две строки с \u003ccode>nnz = 0\u003c/code> дали одинаковую оценку спама ≈ 0,027.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Для каких двух строк в этом проверенном примере не осталось ни одного признака?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Для выдуманного слова и русской фразы. Линейный классификатор всё равно выдаёт оценку за счёт свободного члена.\u003c/p>\n\u003cp>Оставим на время отдельную строку и вернёмся к происхождению сообщений. Потренируемся узнавать общий шаблон среди четырёх примеров.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":91,"end":97},{"title":"Какие сообщения должны остаться вместе?","screen":"\u003carticle aria-label=\"Слайд 18\">\u003ch1>Какие сообщения должны остаться вместе?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Сообщение\u003c/th>\u003cth scope=\"col\">Текст\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>А\u003c/td>\u003ctd>Claim prize 42 at site-A\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Б\u003c/td>\u003ctd>Claim prize 73 at site-B\u003c/td>\u003c/tr>\u003ctr>\u003ctd>В\u003c/td>\u003ctd>Order 42 ready for pickup\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Г\u003c/td>\u003ctd>Your reward is waiting\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какие два сообщения отправить в одну группу до разделения на обучение и проверку?\u003c/p>\u003c/div>\u003c/article>","question":"Какие два сообщения отправить в одну группу до разделения на обучение и проверку?","answer":"У А и Б воспроизводится шаблон объявления. Совпадение числа 42 у А и В само по себе слабое основание. Для Г стоит проверить происхождение.","notes":"\u003cp class=\"slide-reference\">Слайд 18 из 21\u003c/p>\u003cp>Вернёмся к паре объявлений из начала лекции. При сравнении группировок решаем, какие отличия считать поверхностными. Похожий номер может встретиться и в заказе, и в рекламе. Схожие начало, обещание и адрес чаще дают основание присмотреться к паре целиком.\u003c/p>\n\u003cp>Если А и Б получили один ключ группы, все сообщения с этим ключом отправляем в одну часть. Тогда проверка учитывает перенос на шаблоны, которых обучение не видело среди выявленных групп. Слишком слабое правило оставит копии по разные стороны. Слишком широкое объединит разные рассылки. В отчёте укажите признаки сходства и примеры спорных объединений.\u003c/p>\n\u003cp>Если выделили ключ кампании, он помогает удержать все её варианты в одной части данных. Смысл сходства следует проверять по примерам, а не только по общему числу букв.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Сообщение\u003c/th>\n  \u003cth>Текст\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>А\u003c/td>\n  \u003ctd>Claim prize 42 at site-A\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Б\u003c/td>\n  \u003ctd>Claim prize 73 at site-B\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>В\u003c/td>\n  \u003ctd>Order 42 ready for pickup\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Г\u003c/td>\n  \u003ctd>Your reward is waiting\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какие два сообщения отправить в одну группу до разделения на обучение и проверку?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> У А и Б воспроизводится шаблон объявления. Совпадение числа 42 у А и В само по себе слабое основание. Для Г стоит проверить происхождение.\u003c/p>\n\u003cp>Группа отвечает за порядок проверки. А сейчас ещё раз поменяем слово уже в обработанном сообщении и проверим, как оно меняет признаки и расчёт решения фильтра.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":97,"end":107},{"title":"Слово, которого нет в словаре","screen":"\u003carticle aria-label=\"Слайд 19\">\u003ch1>Слово, которого нет в словаре\u003c/h1>\u003cdiv class=\"evidence\">\u003cpre>\u003ccode>row = vectorizer.transform([&quot;qzxqzx&quot;])\nprint(row.nnz)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если это слово отсутствует в обученном словаре, от чего зависит итоговая оценка?\u003c/p>\u003c/div>\u003c/article>","question":"Если это слово отсутствует в обученном словаре, от чего зависит итоговая оценка?","answer":"Ненулевых признаков нет. В сумме взвешенных признаков все слагаемые равны нулю, остаётся свободный член. В опыте сравните этот случай с фразой из знакомых слов.","notes":"\u003cp class=\"slide-reference\">Слайд 19 из 21\u003c/p>\u003cp>В условной рекламе \u003ccode>claim prize\u003c/code> оба слова знакомы. После замены \u003ccode>prize\u003c/code> на \u003ccode>qzxqzx\u003c/code> сохраняется только вклад \u003ccode>claim\u003c/code>. После ещё одного изменения не остаётся ни одной ненулевой координаты. В расчёте модели остаётся постоянная добавка.\u003c/p>\n\u003cp>Под пустым вектором здесь понимаем строку исходной размерности, заполненную нулями. Фразу программа получила и обработала. Различим две проверки. Если подали пустой текст, функция проверки входа сразу сообщает об ошибке. Если подали непустой текст с незнакомыми токенами, классификатор возвращает ответ по свободному члену, и это можно зафиксировать как ограничение применения.\u003c/p>\n\u003cpre>\u003ccode>row = vectorizer.transform([&quot;qzxqzx&quot;])\nprint(row.nnz)\n\u003c/code>\u003c/pre>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если это слово отсутствует в обученном словаре, от чего зависит итоговая оценка?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Ненулевых признаков нет. В сумме взвешенных признаков все слагаемые равны нулю, остаётся свободный член. В опыте сравните этот случай с фразой из знакомых слов.\u003c/p>\n\u003ch3>Какие слова дошли до модели?\u003c/h3>\n\u003cp>Условную модель обучили на четырёх фразах: claim prize, claim gift, order ready и pickup ready. Начнём с claim prize. Затем заменим prize незнакомым словом. Прежде чем сделать замену, скажите, какие ненулевые признаки останутся.\u003c/p>\n\u003cp>Увидим только claim. Оценка снижается с 0,517 до 0,463. Посмотрите, как меняется вес оставшегося слова после нормировки. Теперь подайте одно незнакомое слово. Сумма вкладов исчезнет, останется свободный член 0, и модель выберет обычное сообщение. Это расчёт для четырёх условных обучающих фраз.\u003c/p>\n\u003cp>Мы увидели вычисление влияния слов на одном входе. Теперь разберём два случая пустой строки признаков и сформулируем проверку перед выпуском фильтра.\u003c/p>\n","kind":"lesson","activity":false,"work":"","start":107,"end":115},{"title":"Что проверить при полностью нулевом входе?","screen":"\u003carticle aria-label=\"Слайд 20\">\u003ch1>Что проверить при полностью нулевом входе?\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Вход\u003c/th>\u003cth scope=\"col\">Что произошло до модели\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>«?»\u003c/td>\u003ctd>Токенизатор отбросил символ\u003c/td>\u003c/tr>\u003ctr>\u003ctd>«zzzzzz»\u003c/td>\u003ctd>Токен выделен, но совпадений со словарём нет\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Линейная модель получает нулевой вектор и остаётся со свободным членом b.\u003c/p>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Если два разных входа дают нулевую строку, почему решение у одной и той же линейной модели совпадает?\u003c/p>\u003c/div>\u003c/article>","question":"Если два разных входа дают нулевую строку, почему решение у одной и той же линейной модели совпадает?","answer":"Все координаты x равны нулю, поэтому w·x + b = b. Чтобы понять происхождение нулей, сравниваем исходные токены с обученным словарём.","notes":"\u003cp class=\"slide-reference\">Слайд 20 из 21\u003c/p>\u003cp>Сначала проверим выделение токенов. Для первого текста подходящих токенов нет уже после разбиения на токены. Для второго токен есть, но при преобразовании в признаки словарь его не узнаёт. В обоих случаях вычисление оценки корректно согласно конвейеру, хотя вход не добавил модели информации о конкретном сообщении.\u003c/p>\n\u003cp>Простейший запуск диагностирует такой случай по числу ненулевых элементов одной строки. В Python это свойство \u003ccode>row.nnz\u003c/code> у результата текстового преобразователя. Если таких сообщений стало много после смены источника, повышенная доля может подсказать изменение языка или формата. Без известных меток сама эта доля ещё не позволяет измерить качество фильтра.\u003c/p>\n\u003cp>У нового текста могут сохраниться знакомые фрагменты символов даже тогда, когда целого слова в словаре нет. В проекте проверим это на конкретных размеченных фразах. Формально сравним эти два варианта в проекте.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Вход\u003c/th>\n  \u003cth>Что произошло до модели\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>«?»\u003c/td>\n  \u003ctd>Токенизатор отбросил символ\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>«zzzzzz»\u003c/td>\n  \u003ctd>Токен выделен, но совпадений со словарём нет\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Линейная модель получает нулевой вектор и остаётся со свободным членом b.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Если два разных входа дают нулевую строку, почему решение у одной и той же линейной модели совпадает?\u003c/p>\n\u003cp>\u003cstrong>Ответ.\u003c/strong> Все координаты x равны нулю, поэтому w·x + b = b. Чтобы понять происхождение нулей, сравниваем исходные токены с обученным словарём.\u003c/p>\n\u003cp>Соберём небольшой пример с независимыми кампаниями и посмотрим, какой фильтр выбрать до выпуска.\u003c/p>\n","kind":"practice","activity":false,"work":"","start":115,"end":120},{"title":"Микропроект. Выпустить фильтр для новой рассылки","screen":"\u003carticle aria-label=\"Слайд 21\">\u003ch1>Микропроект. Выпустить фильтр для новой рассылки\u003c/h1>\u003cdiv class=\"evidence\">\u003cdiv class=\"table-wrap\">\u003ctable>\u003cthead>\u003ctr>\u003cth scope=\"col\">Часть\u003c/th>\u003cth scope=\"col\">Рассылки (метка 1)\u003c/th>\u003cth scope=\"col\">Обычные (метка 0)\u003c/th>\u003c/tr>\u003c/thead>\u003ctbody>\u003ctr>\u003ctd>Подбор\u003c/td>\u003ctd>\u003ccode>prizes await\u003c/code> · \u003ccode>claaim prize now\u003c/code>\u003c/td>\u003ctd>\u003ccode>order ready today\u003c/code> · \u003ccode>meet at noon\u003c/code>\u003c/td>\u003c/tr>\u003ctr>\u003ctd>Итог\u003c/td>\u003ctd>\u003ccode>prizes nearby\u003c/code> · \u003ccode>fre bonus today\u003c/code>\u003c/td>\u003ctd>\u003ccode>office meeting today\u003c/code> · \u003ccode>deliver package\u003c/code>\u003c/td>\u003c/tr>\u003c/tbody>\u003c/table>\u003c/div>\u003cp>Сравните словарный и посимвольный фильтры. Цена ложной блокировки обычного сообщения 3, пропущенной рассылки 1. При равной стоимости выберите словарный. Группа в модель не подаётся.\u003c/p>\u003cbutton id=\"work-open\" aria-haspopup=\"dialog\">Открыть задание и код\u003c/button>\u003c/div>\u003cdiv class=\"prompt\">\u003cp class=\"question\">Какой фильтр вы выбрали? Как поведёт себя этот же фильтр на новом обычном сообщении «zzzzzz» и что увидит в нём преобразователь?\u003c/p>\u003c/div>\u003c/article>","question":"Какой фильтр вы выбрали? Как поведёт себя этот же фильтр на новом обычном сообщении «zzzzzz» и что увидит в нём преобразователь?","answer":"","notes":"\u003cp class=\"slide-reference\">Слайд 21 из 21\u003c/p>\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9CS0YvQv9GD0YHRgtC40YLRjCDRhNC40LvRjNGC0YAg0LTQu9GPINC90L7QstC+0Lkg0YDQsNGB0YHRi9C70LrQuMK7LiIiIgoKZnJvbSBza2xlYXJuLmZlYXR1cmVfZXh0cmFjdGlvbi50ZXh0IGltcG9ydCBUZmlkZlZlY3Rvcml6ZXIKZnJvbSBza2xlYXJuLmxpbmVhcl9tb2RlbCBpbXBvcnQgTG9naXN0aWNSZWdyZXNzaW9uCmZyb20gc2tsZWFybi5waXBlbGluZSBpbXBvcnQgbWFrZV9waXBlbGluZQoKCiMg0KHRgtGA0L7QutCwINGB0L7QtNC10YDQttC40YIg0LrQu9GO0Ycg0LPRgNGD0L/Qv9GLLCDQvNC10YLQutGDINC4INGC0LXQutGB0YIuINCc0LXRgtC60LAgMSDQvtC30L3QsNGH0LDQtdGCINGA0LDRgdGB0YvQu9C60YMuCnRyYWluID0gWwogICAgKCJQMSIsIDEsICJjbGFpbSBwcml6ZSBub3ciKSwgKCJQMSIsIDEsICJjbGFpbSB5b3VyIHByaXplIiksCiAgICAoIlAyIiwgMSwgImZyZWUgYm9udXMgdG9kYXkiKSwgKCJQMiIsIDEsICJnZXQgZnJlZSBib251cyIpLAogICAgKCJIMSIsIDAsICJvcmRlciBpcyByZWFkeSIpLCAoIkgxIiwgMCwgInBpY2t1cCB5b3VyIG9yZGVyIiksCiAgICAoIkgyIiwgMCwgIm1lZXRpbmcgc3RhcnRzIG5vdyIpLCAoIkgyIiwgMCwgIm1lZXRpbmcgYXQgbm9vbiIpLApdCnZhbGlkYXRpb24gPSBbCiAgICAoIlAzIiwgMSwgInByaXplcyBhd2FpdCIpLCAoIlAzIiwgMSwgImNsYWFpbSBwcml6ZSBub3ciKSwKICAgICgiSDMiLCAwLCAib3JkZXIgcmVhZHkgdG9kYXkiKSwgKCJIMyIsIDAsICJtZWV0IGF0IG5vb24iKSwKXQp0ZXN0ID0gWwogICAgKCJQNCIsIDEsICJwcml6ZXMgbmVhcmJ5IiksICgiUDQiLCAxLCAiZnJlIGJvbnVzIHRvZGF5IiksCiAgICAoIkg0IiwgMCwgIm9mZmljZSBtZWV0aW5nIHRvZGF5IiksICgiSDQiLCAwLCAiZGVsaXZlciBwYWNrYWdlIiksCl0KdHJhbnNmZXIgPSBbInp6enp6eiJdCnNldHRpbmdzID0geyLRgdC70L7QstCwIjogKCJ3b3JkIiwgKDEsIDEpKSwgItGE0YDQsNCz0LzQtdC90YLRiyI6ICgiY2hhcl93YiIsICgzLCA1KSl9CgoKZGVmIGZpdF9maWx0ZXIoYW5hbHl6ZXIsIG5ncmFtX3JhbmdlLCByb3dzKToKICAgICIiItCf0YDQvtCy0LXRgNC40YLRjCDRgdGC0YDRg9C60YLRg9GA0YMgcm93cywg0L7QsdGD0YfQuNGC0Ywg0LrQvtC90LLQtdC50LXRgCDQuCDQstC10YDQvdGD0YLRjCDQtdCz0L4uIiIiCiAgICByYWlzZSBOb3RJbXBsZW1lbnRlZEVycm9yKCLQktGL0LTQtdC70LjRgtC1INGC0LXQutGB0YLRiyDQuCDQvNC10YLQutC4LCDRgdC+0LHQtdGA0LjRgtC1INC4INC+0LHRg9GH0LjRgtC1INC60L7QvdCy0LXQudC10YAuIikKCgojINCj0LHQtdC00LjRgtC10YHRjCwg0YfRgtC+INCz0YDRg9C/0L/RiyDRgtGA0ZHRhSDRh9Cw0YHRgtC10Lkg0L/QvtC/0LDRgNC90L4g0L3QtSDQv9C10YDQtdGB0LXQutCw0Y7RgtGB0Y8uCiMg0JLRi9Cx0LXRgNC40YLQtSDRhNC40LvRjNGC0YAg0L/QviDRhtC10L3QtSDQvtGI0LjQsdC+0Log0L3QsCB2YWxpZGF0aW9uLiDQl9Cw0YLQtdC8INC+0YLQutGA0L7QudGC0LUgdGVzdC4K\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Найдите все ключи группы в каждой части. Проверьте непересечение трёх множеств попарно. Пусть один студент намеренно предложит перенести второй текст P1 в проверку. Второй объясняет, почему проверка перестанет имитировать появление новой кампании.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Импортируйте \u003ccode>TfidfVectorizer\u003c/code> из \u003ccode>sklearn.feature_extraction.text\u003c/code>, \u003ccode>LogisticRegression\u003c/code> из \u003ccode>sklearn.linear_model\u003c/code> и \u003ccode>make_pipeline\u003c/code> из \u003ccode>sklearn.pipeline\u003c/code>. В первом конвейере задайте \u003ccode>analyzer=&quot;word&quot;, ngram_range=(1, 1)\u003c/code>, во втором \u003ccode>analyzer=&quot;char_wb&quot;, ngram_range=(3, 5)\u003c/code>. Во второй настройке перебираются соседние фрагменты из трёх, четырёх или пяти символов внутри границ слова с пробелами по краям. Завершите обе цепочки \u003ccode>LogisticRegression(random_state=17)\u003c/code>. Обучайте на текстах и метках только из \u003ccode>train\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> На \u003ccode>validation\u003c/code> выпишите число ложных блокировок FP и число пропущенных рассылок FN. Цена равна 3 × FP + FN. Фиксируйте выбор и перенесите его на \u003ccode>test\u003c/code>, оставляя прежние словарь и веса. Затем возьмите новый текст «zzzzzz» и получите прогноз и число ненулевых координат. Преобразователь в цепочке доступен через \u003ccode>named_steps[&quot;tfidfvectorizer&quot;]\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Передайте ключи групп каждой части, две стоимости на подборе, четыре поздних решения и диагностическую строку для нового текста. Проверьте, что нигде не был вызван \u003ccode>fit\u003c/code> на проверочных текстах и группы не смешаны. Дополните отчёт фразой о границе вывода. Четыре поздних примера позволяют проверить воспроизведение опыта и разобрать признаки. Для вывода о новом источнике нужна отдельная выборка.\u003c/p>\n\u003cp>Если преобразователь ожидает коллекцию, передайте \u003ccode>[&quot;zzzzzz&quot;]\u003c/code>, то есть список из одной строки. Если у обоих фильтров одинаковая матрица признаков, проверьте \u003ccode>analyzer\u003c/code> и границы длины. В итоговом объяснении укажите, в какую сторону ошибается каждый фильтр и почему одно направление имеет больший штраф.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Часть\u003c/th>\n  \u003cth>Рассылки (метка 1)\u003c/th>\n  \u003cth>Обычные (метка 0)\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Подбор\u003c/td>\n  \u003ctd>\u003ccode>prizes await\u003c/code> · \u003ccode>claaim prize now\u003c/code>\u003c/td>\n  \u003ctd>\u003ccode>order ready today\u003c/code> · \u003ccode>meet at noon\u003c/code>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Итог\u003c/td>\n  \u003ctd>\u003ccode>prizes nearby\u003c/code> · \u003ccode>fre bonus today\u003c/code>\u003c/td>\n  \u003ctd>\u003ccode>office meeting today\u003c/code> · \u003ccode>deliver package\u003c/code>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Сравните словарный и посимвольный фильтры. Цена ложной блокировки обычного сообщения 3, пропущенной рассылки 1. При равной стоимости выберите словарный. Группа в модель не подаётся.\u003c/p>\n\u003cp>\u003cstrong>Вопрос для разбора.\u003c/strong> Какой фильтр вы выбрали? Как поведёт себя этот же фильтр на новом обычном сообщении «zzzzzz» и что увидит в нём преобразователь?\u003c/p>\n\u003cp>Теперь прочитайте заключение о фильтре как записку для оператора. В ней нужны выбранное представление, независимая группа и ограничение вывода о качестве.\u003c/p>\n","kind":"project","activity":false,"work":"\u003ctable>\n\u003cthead>\n\u003ctr>\n  \u003cth>Часть\u003c/th>\n  \u003cth>Рассылки (метка 1)\u003c/th>\n  \u003cth>Обычные (метка 0)\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n  \u003ctd>Подбор\u003c/td>\n  \u003ctd>\u003ccode>prizes await\u003c/code> · \u003ccode>claaim prize now\u003c/code>\u003c/td>\n  \u003ctd>\u003ccode>order ready today\u003c/code> · \u003ccode>meet at noon\u003c/code>\u003c/td>\n\u003c/tr>\n\u003ctr>\n  \u003ctd>Итог\u003c/td>\n  \u003ctd>\u003ccode>prizes nearby\u003c/code> · \u003ccode>fre bonus today\u003c/code>\u003c/td>\n  \u003ctd>\u003ccode>office meeting today\u003c/code> · \u003ccode>deliver package\u003c/code>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>Сравните словарный и посимвольный фильтры. Цена ложной блокировки обычного сообщения 3, пропущенной рассылки 1. При равной стоимости выберите словарный. Группа в модель не подаётся.\u003c/p>\n\u003cp>\u003cstrong>Какой фильтр вы выбрали? Как поведёт себя этот же фильтр на новом обычном сообщении «zzzzzz» и что увидит в нём преобразователь?\u003c/strong>\u003c/p>\n\u003cp>\u003ca href=\"data:text/x-python;base64,IiIi0JfQsNCz0L7RgtC+0LLQutCwINC00LvRjyDQv9GA0L7QtdC60YLQsCDCq9CS0YvQv9GD0YHRgtC40YLRjCDRhNC40LvRjNGC0YAg0LTQu9GPINC90L7QstC+0Lkg0YDQsNGB0YHRi9C70LrQuMK7LiIiIgoKZnJvbSBza2xlYXJuLmZlYXR1cmVfZXh0cmFjdGlvbi50ZXh0IGltcG9ydCBUZmlkZlZlY3Rvcml6ZXIKZnJvbSBza2xlYXJuLmxpbmVhcl9tb2RlbCBpbXBvcnQgTG9naXN0aWNSZWdyZXNzaW9uCmZyb20gc2tsZWFybi5waXBlbGluZSBpbXBvcnQgbWFrZV9waXBlbGluZQoKCiMg0KHRgtGA0L7QutCwINGB0L7QtNC10YDQttC40YIg0LrQu9GO0Ycg0LPRgNGD0L/Qv9GLLCDQvNC10YLQutGDINC4INGC0LXQutGB0YIuINCc0LXRgtC60LAgMSDQvtC30L3QsNGH0LDQtdGCINGA0LDRgdGB0YvQu9C60YMuCnRyYWluID0gWwogICAgKCJQMSIsIDEsICJjbGFpbSBwcml6ZSBub3ciKSwgKCJQMSIsIDEsICJjbGFpbSB5b3VyIHByaXplIiksCiAgICAoIlAyIiwgMSwgImZyZWUgYm9udXMgdG9kYXkiKSwgKCJQMiIsIDEsICJnZXQgZnJlZSBib251cyIpLAogICAgKCJIMSIsIDAsICJvcmRlciBpcyByZWFkeSIpLCAoIkgxIiwgMCwgInBpY2t1cCB5b3VyIG9yZGVyIiksCiAgICAoIkgyIiwgMCwgIm1lZXRpbmcgc3RhcnRzIG5vdyIpLCAoIkgyIiwgMCwgIm1lZXRpbmcgYXQgbm9vbiIpLApdCnZhbGlkYXRpb24gPSBbCiAgICAoIlAzIiwgMSwgInByaXplcyBhd2FpdCIpLCAoIlAzIiwgMSwgImNsYWFpbSBwcml6ZSBub3ciKSwKICAgICgiSDMiLCAwLCAib3JkZXIgcmVhZHkgdG9kYXkiKSwgKCJIMyIsIDAsICJtZWV0IGF0IG5vb24iKSwKXQp0ZXN0ID0gWwogICAgKCJQNCIsIDEsICJwcml6ZXMgbmVhcmJ5IiksICgiUDQiLCAxLCAiZnJlIGJvbnVzIHRvZGF5IiksCiAgICAoIkg0IiwgMCwgIm9mZmljZSBtZWV0aW5nIHRvZGF5IiksICgiSDQiLCAwLCAiZGVsaXZlciBwYWNrYWdlIiksCl0KdHJhbnNmZXIgPSBbInp6enp6eiJdCnNldHRpbmdzID0geyLRgdC70L7QstCwIjogKCJ3b3JkIiwgKDEsIDEpKSwgItGE0YDQsNCz0LzQtdC90YLRiyI6ICgiY2hhcl93YiIsICgzLCA1KSl9CgoKZGVmIGZpdF9maWx0ZXIoYW5hbHl6ZXIsIG5ncmFtX3JhbmdlLCByb3dzKToKICAgICIiItCf0YDQvtCy0LXRgNC40YLRjCDRgdGC0YDRg9C60YLRg9GA0YMgcm93cywg0L7QsdGD0YfQuNGC0Ywg0LrQvtC90LLQtdC50LXRgCDQuCDQstC10YDQvdGD0YLRjCDQtdCz0L4uIiIiCiAgICByYWlzZSBOb3RJbXBsZW1lbnRlZEVycm9yKCLQktGL0LTQtdC70LjRgtC1INGC0LXQutGB0YLRiyDQuCDQvNC10YLQutC4LCDRgdC+0LHQtdGA0LjRgtC1INC4INC+0LHRg9GH0LjRgtC1INC60L7QvdCy0LXQudC10YAuIikKCgojINCj0LHQtdC00LjRgtC10YHRjCwg0YfRgtC+INCz0YDRg9C/0L/RiyDRgtGA0ZHRhSDRh9Cw0YHRgtC10Lkg0L/QvtC/0LDRgNC90L4g0L3QtSDQv9C10YDQtdGB0LXQutCw0Y7RgtGB0Y8uCiMg0JLRi9Cx0LXRgNC40YLQtSDRhNC40LvRjNGC0YAg0L/QviDRhtC10L3QtSDQvtGI0LjQsdC+0Log0L3QsCB2YWxpZGF0aW9uLiDQl9Cw0YLQtdC8INC+0YLQutGA0L7QudGC0LUgdGVzdC4K\" download=\"lecture_microproject.py\">Заготовка программы и все записи\u003c/a>\u003c/p>\n\u003cp>\u003cstrong>Первые 5 минут.\u003c/strong> Найдите все ключи группы в каждой части. Проверьте непересечение трёх множеств попарно. Пусть один студент намеренно предложит перенести второй текст P1 в проверку. Второй объясняет, почему проверка перестанет имитировать появление новой кампании.\u003c/p>\n\u003cp>\u003cstrong>Следующие 12 минут.\u003c/strong> Импортируйте \u003ccode>TfidfVectorizer\u003c/code> из \u003ccode>sklearn.feature_extraction.text\u003c/code>, \u003ccode>LogisticRegression\u003c/code> из \u003ccode>sklearn.linear_model\u003c/code> и \u003ccode>make_pipeline\u003c/code> из \u003ccode>sklearn.pipeline\u003c/code>. В первом конвейере задайте \u003ccode>analyzer=&quot;word&quot;, ngram_range=(1, 1)\u003c/code>, во втором \u003ccode>analyzer=&quot;char_wb&quot;, ngram_range=(3, 5)\u003c/code>. Во второй настройке перебираются соседние фрагменты из трёх, четырёх или пяти символов внутри границ слова с пробелами по краям. Завершите обе цепочки \u003ccode>LogisticRegression(random_state=17)\u003c/code>. Обучайте на текстах и метках только из \u003ccode>train\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Следующие 8 минут.\u003c/strong> На \u003ccode>validation\u003c/code> выпишите число ложных блокировок FP и число пропущенных рассылок FN. Цена равна 3 × FP + FN. Фиксируйте выбор и перенесите его на \u003ccode>test\u003c/code>, оставляя прежние словарь и веса. Затем возьмите новый текст «zzzzzz» и получите прогноз и число ненулевых координат. Преобразователь в цепочке доступен через \u003ccode>named_steps[&quot;tfidfvectorizer&quot;]\u003c/code>.\u003c/p>\n\u003cp>\u003cstrong>Последние 5 минут.\u003c/strong> Передайте ключи групп каждой части, две стоимости на подборе, четыре поздних решения и диагностическую строку для нового текста. Проверьте, что нигде не был вызван \u003ccode>fit\u003c/code> на проверочных текстах и группы не смешаны. Дополните отчёт фразой о границе вывода. Четыре поздних примера позволяют проверить воспроизведение опыта и разобрать признаки. Для вывода о новом источнике нужна отдельная выборка.\u003c/p>\n\u003cp>Если преобразователь ожидает коллекцию, передайте \u003ccode>[&quot;zzzzzz&quot;]\u003c/code>, то есть список из одной строки. Если у обоих фильтров одинаковая матрица признаков, проверьте \u003ccode>analyzer\u003c/code> и границы длины. В итоговом объяснении укажите, в какую сторону ошибается каждый фильтр и почему одно направление имеет больший штраф.\u003c/p>\n","start":120,"end":150}],"minutes":150}</script>
+<script>
+const experiments = new Map();
+function registerExperiment(n, build) { experiments.set(n, build); }
+// These four activities accompany the numbered classroom slides in notes_1_4.json.
+(() => {
+  const number = (value, digits = 2) => value.toLocaleString("ru-RU", {
+    maximumFractionDigits: digits
+  }).replace("-", "−");
+
+  const signed = (value, digits = 2) => (value > 0 ? "+" : "") + number(value, digits);
+  const names = (items) => items.join(", ") || "нет";
+  const resetButton = '<button type="button" data-reset>Сначала</button>';
+
+  registerExperiment(1, function (root) {
+    const clients = ["А", "Б", "В", "Г", "Д"];
+    const departed = [true, true, true, false, false];
+    const oldList = ["А", "Б", "Г"];
+    const choices = [oldList, ["Б", "В"], ["А", "Б", "В"]];
+    root.innerHTML = `
+      <p class="experiment-question">Если звонков станет меньше, могут ли два списка обнаружить поровну уходов? Кому позвонят впервые?</p>
+      <p class="experiment-conditions">Пять условных клиентов. Факт ухода известен после обзвона. Сопоставляем людей по букве в таблице.</p>
+      <div class="experiment-controls"><label>Новый список
+        <select data-input><option value="0">А, Б, Г (как прежде)</option><option value="1">Б, В</option><option value="2">А, Б, В</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const current = choices[Number(select.value)];
+      const changes = (condition) => clients.filter((id, i) => departed[i] && condition(id));
+      const gained = changes(id => current.includes(id) && !oldList.includes(id));
+      const lost = changes(id => !current.includes(id) && oldList.includes(id));
+      const hits = list => changes(id => list.includes(id)).length;
+      const row = (label, cells) => `<tr><th scope="row">${label}</th>${cells.map(cell => "<td>" + cell + "</td>").join("")}</tr>`;
+      result.innerHTML = `<table><thead><tr><th scope="col">Клиент</th>${clients.map(id => '<th scope="col">' + id + '</th>').join("")}</tr></thead>
+        <tbody>${row("Что произошло", departed.map(left => left ? "Ушёл" : "Остался"))}
+        ${row("Прежний звонок", clients.map(id => oldList.includes(id) ? "Да" : "Нет"))}
+        ${row("Новый звонок", clients.map(id => current.includes(id) ? "Да" : "Нет"))}</tbody></table>
+        <p><strong>Найденные уходы</strong> &nbsp; Было ${hits(oldList)} из 3 · Стало ${hits(current)} из 3</p>
+        <p>Впервые нашли: <strong>${names(gained)}</strong>. Потеряли из виду: <strong>${names(lost)}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "0"; draw(); });
+    draw();
+  });
+
+  registerExperiment(2, function (root) {
+    const first = [-2, 2, -2, 2];
+    root.innerHTML = `
+      <p class="experiment-question">Как изменятся две средние ошибки, если только в 08:00 диспетчер недооценит спрос ещё на четыре аренды?</p>
+      <p class="experiment-conditions">Четыре условных часа. На каждую ожидаемую аренду выделяют один велосипед. Внутри часа пополнения и повторной выдачи нет. Ошибка равна прогнозу минус факт.</p>
+      <div class="experiment-controls"><label>Ошибка прогноза Б в 08:00
+        <select data-input><option value="-8">−8 аренд</option><option value="-12">−12 аренд</option><option value="-4">−4 аренды</option><option value="0">0 аренд</option><option value="8">+8 аренд</option></select>
+      </label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const peak = Number(select.value);
+      function row(label, errors) {
+        const mae = errors.reduce((sum, e) => sum + Math.abs(e), 0) / errors.length;
+        const rmse = Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / errors.length);
+        const cells = [...errors.map(e => signed(e)), number(mae), number(rmse)];
+        return `<tr><th scope="row">${label}</th>${cells.map(v => "<td>" + v + "</td>").join("")}</tr>`;
+      }
+      result.innerHTML = `<table><thead><tr><th scope="col">Прогноз</th><th scope="col">06:00</th><th scope="col">07:00</th><th scope="col">08:00</th><th scope="col">09:00</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead>
+        <tbody>${row("А", first)}${row("Б", [0, 0, peak, 0])}</tbody></table>
+        <p>Для Б средняя абсолютная ошибка (MAE) равна ${Math.abs(peak)} / 4 = <strong>${number(Math.abs(peak) / 4)}</strong>.</p>
+        <p>Корень из средней квадратической ошибки (RMSE) равен √(${peak * peak} / 4) = <strong>${number(Math.abs(peak) / 2)}</strong>.</p>
+        <p>По прогнозу Б в 08:00 <strong>${peak < 0 ? "нехватка велосипедов (" + Math.abs(peak) + " шт.)" : peak > 0 ? "избыток велосипедов (" + peak + " шт.)" : "спрос покрыт точно"}</strong>.</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "-8"; draw(); });
+    draw();
+  });
+
+  registerExperiment(3, function (root) {
+    const log = [
+      {day: 1, devices: ["А", "Б"]},
+      {day: 2, devices: ["А", "В"]},
+      {day: 3, devices: ["В", "Г"]}
+    ];
+    root.innerHTML = `
+      <p class="experiment-question">Вчера прибор В был новым. К какому заказу отнесём его завтрашнее измерение, если передвинем границу?</p>
+      <p class="experiment-conditions">Условный журнал, одна строка на прибор в сутки. Для обучения берём записи до конца выбранного дня, для проверки берём следующие сутки.</p>
+      <div class="experiment-controls"><label>Последний день обучения
+        <select data-input><option value="1">1 июня</option><option value="2">2 июня</option></select></label> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const select = root.querySelector("select");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      const end = Number(select.value);
+      const known = new Set(log.filter(row => row.day <= end).flatMap(row => row.devices));
+      const test = log.find(row => row.day === end + 1);
+      const seen = test.devices.filter(id => known.has(id));
+      const fresh = test.devices.filter(id => !known.has(id));
+      const phase = day => day <= end ? "Обучение" : day === end + 1 ? "Проверка" : "Позже проверки";
+      const key = ids => ids.map(id => id + " · " + test.day + " июня").join(", ") || "нет";
+      result.innerHTML = `<table><thead><tr><th scope="col">Дата</th><th scope="col">Измеряли приборы</th><th scope="col">Часть опыта</th></tr></thead>
+        <tbody>${log.map(row => `<tr><th scope="row">${row.day} июня</th><td>${names(row.devices)}</td><td>${phase(row.day)}</td></tr>`).join("")}</tbody></table>
+        <p>К границе в обучении встретились <strong>${names([...known])}</strong>.</p>
+        <p>Следующее измерение знакомого прибора: <strong>${key(seen)}</strong> (${seen.length} из ${test.devices.length}).<br>
+        Первое измерение нового прибора: <strong>${key(fresh)}</strong> (${fresh.length} из ${test.devices.length}).</p>`;
+    }
+    select.addEventListener("change", draw);
+    root.querySelector("[data-reset]").addEventListener("click", () => { select.value = "1"; draw(); });
+    draw();
+  });
+
+  registerExperiment(4, function (root) {
+    // Classifier fitted in the course environment with the corpus and labels below.
+    // scripts/check_classroom_cases.py uses the same vectorizer and classifier.
+    const corpus = ["claim prize", "claim gift", "order ready", "pickup ready"];
+    const coefficients = new Map(Object.entries({
+      claim: 0.46261119711098414, gift: 0.2933818223426872,
+      order: -0.2933818223426872, pickup: -0.2933818223426872,
+      prize: 0.2933818223426872, ready: -0.46261119711098414
+    }));
+    const intercept = 0;
+    const idf = new Map([...coefficients.keys()].map(word => {
+      const documents = corpus.filter(message => message.split(" ").includes(word)).length;
+      return [word, 1 + Math.log((1 + corpus.length) / (1 + documents))];
+    }));
+    root.innerHTML = `
+      <p class="experiment-question">Какая часть оценки пропадёт, если вместо знакомого слова написать выдуманное?</p>
+      <p class="experiment-conditions">Словарь и модель обучены один раз на четырёх фразах. Реклама: <i>claim prize</i>, <i>claim gift</i>. Обычные: <i>order ready</i>, <i>pickup ready</i>.</p>
+      <div class="experiment-controls"><label>Сообщение <textarea rows="2" cols="40" maxlength="80" data-input spellcheck="false" autocomplete="off">claim prize</textarea></label>
+        <button type="button" data-example="claim qzxqzx">Заменить одно слово</button>
+        <button type="button" data-example="qzxqzx">Только незнакомое</button> ${resetButton}</div>
+      <div class="experiment-result" data-result aria-live="polite"></div>`;
+    const input = root.querySelector("textarea");
+    const result = root.querySelector("[data-result]");
+    function draw() {
+      if (!input.value.trim()) {
+        result.textContent = "Введите сообщение. Пустую строку в учебном конвейере отклоняем ещё до преобразования.";
+        return;
+      }
+      const tokens = input.value.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || [];
+      const features = [];
+      for (const [word, weight] of coefficients) {
+        const count = tokens.filter(token => token === word).length;
+        if (count) features.push({word, weight, value: count * idf.get(word)});
+      }
+      const norm = Math.hypot(...features.map(feature => feature.value));
+      const terms = features.map(f => ({word: f.word, coordinate: f.value / norm, contribution: f.weight * f.value / norm}));
+      const score = terms.reduce((sum, term) => sum + term.contribution, intercept);
+      const detail = terms.map(term => `<b>${term.word}</b> ${number(term.coordinate, 3)}`).join(" · ");
+      const sum = terms.map(term => signed(term.contribution, 3)).join(" ");
+      result.innerHTML = `<p>Ненулевых признаков: <strong>${terms.length}</strong> из ${coefficients.size}. ${detail || "Все координаты равны нулю."}</p>
+        <p>Свободный член и вклады слов: <strong>0 ${sum}</strong>.<br>Итоговая оценка с округлением до тысячных: <strong>${number(score, 3)}</strong>.</p>
+        <p>Решение: <strong>${score > 0 ? "реклама" : "обычное"}</strong>. Модель выбирает рекламу при оценке строго выше нуля.</p>`;
+    }
+    input.addEventListener("input", draw);
+    root.querySelectorAll("[data-example]").forEach(button => button.addEventListener("click", () => {
+      input.value = button.dataset.example;
+      draw();
+    }));
+    root.querySelector("[data-reset]").addEventListener("click", () => { input.value = "claim prize"; draw(); });
+    draw();
+  });
+})();
+
+// Дополнительные опыты пересчитывают условные примеры прямо в браузере.
+const classroomActivities = (() => {
+  const number = new Intl.NumberFormat("ru", {maximumFractionDigits: 2});
+  const format = value => number.format(value);
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const score = (label, value) => "<p><strong>" + label + "</strong> " + value + "</p>";
+
+  function table(head, rows) {
+    return '<div class="table-wrap"><table><thead><tr>' +
+      head.map(label => '<th scope="col">' + label + '</th>').join("") +
+      "</tr></thead><tbody>" + rows.map(row => "<tr>" +
+        row.map(value => "<td>" + value + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>";
+  }
+
+  function bars(rows, units, max = Math.max(...rows.map(([, value]) => value))) {
+    return '<div class="activity-bars">' + rows.map(([label, value]) =>
+      '<div><span>' + label + '</span><meter min="0" max="' + Math.max(1, max) +
+      '" value="' + value + '" aria-label="' + label + '"></meter><strong>' +
+      format(value) + ' ' + units + '</strong></div>').join("") + '</div>';
+  }
+
+  function activity(container, question, fields, render) {
+    const form = document.createElement("form");
+    const intro = document.createElement("p");
+    intro.className = "experiment-question";
+    intro.textContent = question;
+    const controls = document.createElement("div");
+    controls.className = "experiment-controls";
+    const selects = fields.map(([name, options]) => {
+      const label = document.createElement("label");
+      label.textContent = name;
+      const select = document.createElement("select");
+      for (const [value, caption] of options) select.add(new Option(caption, value));
+      label.append(select);
+      controls.append(label);
+      return select;
+    });
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "Сначала";
+    controls.append(reset);
+    const output = document.createElement("div");
+    output.className = "experiment-result activity-result";
+    output.setAttribute("aria-live", "polite");
+    const update = () => { output.innerHTML = render(...selects.map(s => s.value)); };
+    form.addEventListener("change", update);
+    reset.addEventListener("click", () => {
+      for (const select of selects) select.selectedIndex = 0;
+      update();
+    });
+    form.addEventListener("submit", event => event.preventDefault());
+    form.append(intro, controls, output);
+    container.append(form);
+    update();
+  }
+
+  return {
+    1(container) {
+      const rows = [["А", .91, 1], ["Б", .79, 0], ["В", .63, 1], ["Г", .63, 0],
+        ["Д", .42, 1], ["Е", .27, 0]];
+      activity(container, "Кого добавит один дополнительный звонок и как изменится полнота?",
+        [["Лимит звонков", rows.concat([[]]).map((_, i) => [i, String(i)])]], limit => {
+          const found = rows.slice(0, +limit).reduce((sum, row) => sum + row[2], 0);
+          return table(["Клиент", "Балл", "Ушёл", "Звонок"], rows.map(([id, value, actual], i) =>
+            [id, format(value), actual ? "да" : "нет", i < +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Точность среди звонков.", +limit ? found + " / " + limit : "Не определена при нуле звонков.") +
+            score("Полнота.", found + " / 3. Пропущено уходов " + (3 - found) + ".");
+        });
+    },
+    2(container) {
+      activity(container, "Какой общий резерв уменьшит цену промахов в трёх часах?",
+        [["Резерв на час", [0,5,10,15,20].map(n => [n, n + " велосипедов"])]], reserve => {
+          const plans = [90, 100, 110];
+          const facts = [105, 100, 95];
+          const rows = plans.map((value, i) => {
+            const total = value + +reserve;
+            const short = Math.max(facts[i] - total, 0);
+            const excess = Math.max(total - facts[i], 0);
+            return [value, facts[i], total, short, excess, 3 * short + excess];
+          });
+          return table(["План", "Факт", "С резервом", "Нехватка", "Излишек", "Цена"], rows) +
+            score("Общая цена.", rows.reduce((sum, row) => sum + row[5], 0) + " усл. ед.");
+        });
+    },
+    3(container) {
+      activity(container, "Какой метод выиграет, если длинный период получит больший вес?",
+        [["Что считаем одинаково важным", [["period", "Каждый период"], ["hour", "Каждый час"]]]],
+        unit => {
+          const weights = unit === "period" ? [1, 1] : [4, 16];
+          const average = (a, b) => (a * weights[0] + b * weights[1]) / (weights[0] + weights[1]);
+          const tree = average(1, 4), forest = average(3, 3);
+          return table(["Период", "Часов", "Дерево", "Лес"], [["Первый", 4, 1, 3], ["Второй", 16, 4, 3]]) +
+            bars([["Дерево", tree], ["Случайный лес", forest]], "аренд", 4) +
+            score("Меньше средний модуль ошибки.", tree < forest ? "У дерева." : "У леса.");
+        });
+    },
+    4(container) {
+      const docs = ["bonus prize", "bonus offer", "order ready", "order shipped"];
+      const words = [...new Set(docs.flatMap(doc => doc.split(" ")))].sort();
+      activity(container, "В каком режиме фраза из известных при чтении слов исчезнет из признаков?",
+        [["Минимум документов", [[1, "1 документ"], [2, "2 документа"]]],
+         ["Новое сообщение", ["prize ready", "bonus prize", "order"].map(s => [s, s])]],
+        (limit, message) => {
+          const frequencies = words.map(word => [word, docs.filter(doc => doc.split(" ").includes(word)).length]);
+          const kept = frequencies.filter(([, count]) => count >= +limit);
+          const present = kept.map(([word]) => word).filter(word => message.split(" ").includes(word));
+          return table(["Слово", "Документов", "В словаре"], frequencies.map(([word, count]) =>
+            [word, count, count >= +limit ? "<strong>да</strong>" : "нет"])) +
+            score("Ненулевые признаки.", present.length ? present.join(", ") : "Нет, получился нулевой вектор.");
+        });
+    },
+    5(container) {
+      activity(container, "Останется ли покупатель у того же центра, если уменьшить вклад суммы?",
+        [["Масштаб суммы", [10,25,100].map(s => [s, s + " фунтов"])]], scale => {
+          const a = 1 + (80 / +scale) ** 2, b = 49 + (20 / +scale) ** 2;
+          return score("Клиент и центры.", "Клиент (3, 180 £), А (2, 100 £), Б (10, 200 £).") +
+            bars([["До центра А", a], ["До центра Б", b]], "", 70) +
+            score("Квадраты расстояний.", "Суммы разделены на " + scale + " перед расчётом.") +
+            score("Ближайший центр.", a < b ? "А." : "Б.");
+        });
+    },
+    6(container) {
+      const facts = [10, 14, 9, 13];
+      const seasonal = [8, 12, 10, 10];
+      const predictions = {1:[9,15,9,12], 24:[8,11,10,11]};
+      activity(container, "Сохранится ли преимущество модели при другом горизонте или наборе часов?",
+        [["Горизонт", [[1, "1 час"], [24, "24 часа"]]], ["Проверка", [[0, "Все часы"], [2, "Последние два"]]]],
+        (horizon, start) => {
+          const rows = facts.map((fact, i) => [i+1, fact, seasonal[i], predictions[horizon][i]]).slice(+start);
+          const mae = index => mean(rows.map(row => Math.abs(row[1] - row[index])));
+          return table(["Час", "Факт", "Сезонное правило", "Модель"], rows) +
+            bars([["Сезонное правило", mae(2)], ["Модель", mae(3)]], "аренды", 4) +
+            score("Показатель.", "Средний модуль ошибки на одних и тех же " + rows.length + " часах.");
+        });
+    },
+    7(container) {
+      const vertical = [-1,0,1,-1,0,1,-1,0,1], horizontal = [-1,-1,-1,0,0,0,1,1,1];
+      function grid(values, label, pixels) {
+        return '<figure class="activity-grid' + (pixels ? ' pixel-grid' : '') + '"><figcaption>' +
+          label + '</figcaption><div>' +
+          values.map(value => '<span' + (pixels && value ? ' class="lit"' : '') + '>' +
+            (value < 0 ? "−" + (-value) : value) + '</span>').join("") + '</div></figure>';
+      }
+      activity(container, "Какой отклик получим, если край или ядро повернуть, а светлое поменять с тёмным?",
+        [["Край", [["h", "Горизонтальный"], ["v", "Вертикальный"]]],
+         ["Ядро", [["v", "Вертикальная граница"], ["h", "Горизонтальная граница"]]],
+         ["Полярность", [[0, "Исходная"], [1, "Обратная"]]],
+         ["Выход", [[0, "Сырой"], [1, "После ReLU"]]]], (edge, kernel, invert, relu) => {
+          const patch = edge === "h" ? [0,0,0,1,1,1,1,1,1] : [0,1,1,0,1,1,0,1,1];
+          const values = +invert ? patch.map(value => 1 - value) : patch;
+          const weights = kernel === "v" ? vertical : horizontal;
+          const terms = values.map((value, i) => value * weights[i]);
+          const response = terms.reduce((sum, value) => sum + value, 0);
+          return '<div class="activity-grids">' + grid(values, "Окно", true) + grid(weights, "Ядро", false) +
+            grid(terms, "Произведения", false) + "</div>" +
+            score("Сумма.", format(response) + ".") +
+            score("Отклик на выходе.", format(+relu ? Math.max(0, response) : response) + ".");
+        });
+    },
+    8(container) {
+      const rows = [["u", 11, 12], ["v", 13, 10], ["w", 65, 40]];
+      activity(container, "Что можно сказать об ошибке, пока пришли факты только по части заказов?",
+        [["Поступили факты", [[0, "Ни одного"], [1, "u"], [2, "u и v"], [3, "u, v и w"]]]], count => {
+          const known = +count;
+          return table(["Ключ", "Прогноз, мин", "Факт, мин", "Промах, мин"],
+            rows.map(([key, prediction, actual], i) => [key, prediction, i < known ? actual : "Ожидаем",
+              i < known ? Math.abs(prediction - actual) : "—"])) +
+            score("Охват проверки.", known + " / 3.") +
+            score("Средний модуль ошибки.", known
+              ? format(mean(rows.slice(0, known).map(([, p, y]) => Math.abs(p - y)))) + " мин."
+              : "Пока нет ни одного факта.");
+        });
+    }
+  };
+})();
+
+(() => {
+  "use strict";
+  const deck = JSON.parse(document.getElementById("lecture-data").textContent);
+  const get = id => document.getElementById(id);
+  const stage = get("stage"), panel = get("panel"), body = get("panel-body");
+  const experiment = document.createElement("div");
+  const activity = document.createElement("div");
+  experiments.get(deck.module)(experiment);
+  classroomActivities[deck.module](activity);
+  let index = 0, trigger = null;
+
+  function fromHash() {
+    const match = /^#(\d+)$/.exec(location.hash);
+    return match ? Math.min(deck.slides.length, Math.max(1, Number(match[1]))) - 1 : 0;
+  }
+  function display(target, remember = true) {
+    index = Math.min(deck.slides.length - 1, Math.max(0, target));
+    const slide = deck.slides[index];
+    stage.innerHTML = slide.screen;
+    get("prev").disabled = index === 0;
+    get("next").disabled = index === deck.slides.length - 1;
+    get("reveal").hidden = !slide.answer;
+    get("counter").textContent = (index + 1) + " / " + deck.slides.length;
+    get("lab-open").textContent = index + 1 === deck.experiment.slide ? "Открыть опыт" : "К опыту";
+    if (remember) history.replaceState(null, "", "#" + (index + 1));
+    window.scrollTo(0, 0);
+  }
+  function openPanel(title, content, opener) {
+    trigger = opener;
+    get("panel-title").textContent = title;
+    body.replaceChildren();
+    if (typeof content === "string") body.innerHTML = content;
+    else body.append(content);
+    panel.showModal();
+    panel.scrollTop = 0;
+    get("close").focus({preventScroll: true});
+  }
+  function openReading(title, html, opener) {
+    openPanel(title, '<div class="notes-text">' + html + "</div>", opener);
+    for (const code of body.querySelectorAll("pre code.language-python")) {
+      const copy = document.createElement("button");
+      copy.className = "copy-code";
+      copy.textContent = "Скопировать код";
+      code.closest("pre").before(copy);
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          copy.textContent = "Код скопирован";
+        } catch {
+          const selection = window.getSelection(), range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "Код выделен. Нажмите Ctrl+C";
+        }
+      };
+    }
+  }
+  get("prev").onclick = () => display(index - 1);
+  get("next").onclick = () => display(index + 1);
+  stage.addEventListener("change", event => {
+    if (event.target.id !== "augmentation-shift") return;
+    for (const variant of stage.querySelectorAll("[data-shift]")) {
+      variant.hidden = variant.dataset.shift !== event.target.value;
+    }
+  });
+  stage.addEventListener("click", event => {
+    const slide = deck.slides[index];
+    if (event.target.id === "activity-open") openPanel(slide.title, activity, event.target);
+    if (event.target.id === "work-open") openReading(slide.title, slide.work, event.target);
+  });
+  get("close").onclick = () => panel.close();
+  panel.addEventListener("close", () => {
+    body.replaceChildren();
+    if (trigger?.isConnected) trigger.focus({preventScroll: true});
+  });
+  panel.addEventListener("click", event => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
+  });
+  get("reveal").onclick = () => {
+    const slide = deck.slides[index];
+    openPanel("Разбор ответа", '<p class="question">' + slide.question + '</p><p class="answer">' + slide.answer + '</p>', get("reveal"));
+  };
+  get("notes").onclick = () => {
+    const s = deck.slides[index];
+    openReading(s.title, '<p class="notes-time">' + s.start + "–" + s.end + " мин.</p>" + s.notes, get("notes"));
+  };
+  get("contents").onclick = () => {
+    const list = document.createElement("ol");
+    list.className = "toc";
+    deck.slides.forEach((s, i) => {
+      const item = document.createElement("li"), button = document.createElement("button");
+      const number = document.createElement("span");
+      number.className = "num";
+      number.textContent = i + 1;
+      const time = document.createElement("span");
+      time.className = "toc-time";
+      time.textContent = s.start + "–" + s.end + " мин.";
+      button.append(number, s.title + (i + 1 === deck.experiment.slide || s.activity ? " · опыт" : ""), time);
+      button.setAttribute("aria-current", String(index === i));
+      button.onclick = () => { panel.close(); display(i); };
+      item.append(button); list.append(item);
+    });
+    const block = document.createElement("div"), footer = document.createElement("p");
+    footer.className = "toc-foot";
+    const catalog = document.createElement("a");
+    catalog.href = deck.catalog; catalog.textContent = "Каталог восьми занятий";
+    footer.append(catalog, " · " + deck.minutes + " минут с перерывом. Стрелки листают слайды. Esc закрывает окно.");
+    block.append(list, footer);
+    openPanel(deck.title, block, get("contents"));
+  };
+  get("lab-open").onclick = () => {
+    if (index + 1 !== deck.experiment.slide) { display(deck.experiment.slide - 1); return; }
+    openPanel(deck.experiment.title, experiment, get("lab-open"));
+  };
+  stage.addEventListener("click", event => {
+    const button = event.target.closest(".step-prev,.step-next");
+    if (!button) return;
+    const sequence = button.closest(".lesson-steps");
+    const cards = [...sequence.querySelectorAll(".step-card")];
+    const previous = sequence.querySelector(".step-prev");
+    const next = sequence.querySelector(".step-next");
+    const current = cards.findIndex(card => !card.hidden);
+    const target = current + (button === previous ? -1 : 1);
+    cards[current].hidden = true;
+    cards[target].hidden = false;
+    sequence.querySelector(".step-number").textContent = "Этап " + (target + 1) + " из " + cards.length;
+    previous.disabled = target === 0;
+    next.disabled = target === cards.length - 1;
+    if (button.disabled) (button === previous ? next : previous).focus({preventScroll: true});
+  });
+  get("fullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { openPanel("Полный экран", "<p>Для полноэкранного режима браузера нажмите F11.</p>", get("fullscreen")); }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    get("fullscreen").textContent = document.fullscreenElement ? "Свернуть экран" : "Во весь экран";
+  });
+  document.addEventListener("keydown", event => {
+    if (panel.open || event.ctrlKey || event.altKey || event.metaKey ||
+        event.target.closest("input,select,textarea")) return;
+    const keys = {ArrowLeft:index-1, PageUp:index-1, ArrowRight:index+1, PageDown:index+1, Home:0, End:deck.slides.length-1};
+    if (event.key in keys) { event.preventDefault(); display(keys[event.key]); }
+    else if (event.key === " " && !get("reveal").hidden && !event.target.closest("button,a,input,select,textarea")) {
+      event.preventDefault(); get("reveal").click();
+    }
+  });
+  window.addEventListener("hashchange", () => { if (panel.open) panel.close(); display(fromHash(), false); });
+  display(fromHash(), false);
+})();
+
+</script>
+</body></html>
